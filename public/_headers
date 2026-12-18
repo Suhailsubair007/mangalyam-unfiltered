@@ -1,0 +1,15 @@
+# Cloudflare cache rules (read by Workers static assets and Pages).
+# Without these, every file is revalidated on every visit.
+
+# Hashed build output: the filename changes whenever the content does.
+/_nuxt/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Optimised images are keyed by source path, not content hash, so they cannot be
+# immutable (replacing hero-wedding.png keeps the same URL). One day fresh, then
+# serve instantly while refreshing in the background.
+/_ipx/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

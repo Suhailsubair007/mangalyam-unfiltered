@@ -26,7 +26,7 @@ const { hero } = site
       </ul>
     </div>
 
-    <div class="hero__media">
+    <div class="hero__media" :style="placeholderStyle(hero.image, '60% 38%')">
       <NuxtPicture
         :src="hero.image"
         :alt="hero.imageAlt"
@@ -35,7 +35,7 @@ const { hero } = site
         sizes="100vw md:100vw lg:60vw"
         loading="eager"
         fetchpriority="high"
-        preload
+        :preload="{ fetchPriority: 'high' }"
         :img-attrs="{ class: 'hero__img' }"
       />
     </div>

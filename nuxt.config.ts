@@ -34,8 +34,21 @@ export default defineNuxtConfig({
   // Self-hosts the Google fonts at build time (no runtime request to Google).
   fonts: {
     families: [
-      { name: 'Cormorant Garamond', provider: 'google', weights: [500, 600], styles: ['normal', 'italic'] },
-      { name: 'DM Sans', provider: 'google', weights: [400, 500, 600] },
+      // Preload only the upright latin files used above the fold, so text paints in the
+      // real font instead of flashing a fallback first. (Italic is only used lower down.)
+      {
+        name: 'Cormorant Garamond',
+        provider: 'google',
+        weights: [500, 600],
+        styles: ['normal', 'italic'],
+        preload: { subsets: ['latin'], styles: ['normal'] },
+      },
+      {
+        name: 'DM Sans',
+        provider: 'google',
+        weights: [400, 500, 600],
+        preload: { subsets: ['latin'], styles: ['normal'] },
+      },
     ],
     defaults: {
       subsets: ['latin'],
@@ -49,8 +62,20 @@ export default defineNuxtConfig({
   // Converts the PNG sources to responsive WebP/AVIF at generate time.
   image: {
     format: ['avif', 'webp'],
-    quality: 78,
+    quality: 65,
     screens: { xs: 390, sm: 640, md: 768, lg: 1024, xl: 1280, xxl: 1536 },
+  },
+
+  // AVIF is slow to encode on the fly, so `npm run dev` serves WebP only (much faster
+  // image loads while editing). Production builds still ship AVIF + WebP.
+  $development: {
+    image: { format: ['webp'] },
+  },
+
+  experimental: {
+    // The page has no async data, so inline the tiny payload instead of making
+    // a separate _payload.json request that competes with the hero image.
+    payloadExtraction: false,
   },
 
   nitro: {

@@ -37,7 +37,7 @@ function closeReel() {
       <ul class="work__grid">
         <li v-for="(item, i) in work.items" :key="item.id">
           <figure class="work__card">
-            <div class="work__media">
+            <div class="work__media" :style="placeholderStyle(item.image, item.focus)">
               <NuxtPicture
                 :src="item.image"
                 :alt="item.alt"

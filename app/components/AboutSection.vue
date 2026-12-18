@@ -7,7 +7,7 @@ const { about } = site
 <template>
   <section id="about" class="about section" aria-labelledby="about-title">
     <div class="about__inner container">
-      <div class="about__media">
+      <div class="about__media" :style="placeholderStyle(about.image, about.focus)">
         <NuxtPicture
           :src="about.image"
           :alt="about.imageAlt"

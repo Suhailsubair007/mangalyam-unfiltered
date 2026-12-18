@@ -8,7 +8,11 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "lqip": "node scripts/lqip.mjs",
+    "predev": "node scripts/lqip.mjs",
+    "prebuild": "node scripts/lqip.mjs",
+    "pregenerate": "node scripts/lqip.mjs"
   },
   "dependencies": {
     "@nuxt/fonts": "^1.2.2",
@@ -17,6 +21,7 @@
   },
   "devDependencies": {
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.4.3"
+    "vue-tsc": "^3.4.3",
+    "sharp": "^0.35.6"
   }
 }
