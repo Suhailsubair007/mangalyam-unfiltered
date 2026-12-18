@@ -1,0 +1,11 @@
+{
+  "name": "Mangalyam Unfiltered",
+  "short_name": "Mangalyam",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#791923",
+  "background_color": "#F9F5EE",
+  "display": "browser"
+}
