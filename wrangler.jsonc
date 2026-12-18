@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers static-assets config.
+  // Build first with `npm run generate`, then `npx wrangler deploy` uploads .output/public.
+  "name": "mangalyam-unfiltered",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".output/public",
+    "not_found_handling": "404-page"
+  }
+}

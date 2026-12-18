@@ -11,3 +11,5 @@ dist
 .DS_Store
 logs
 *.log
+
+.wrangler
