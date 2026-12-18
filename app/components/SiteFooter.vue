@@ -10,6 +10,7 @@ const links = site.footerNav.filter((link) => link.href !== '#book')
 
 <template>
   <footer id="site-footer" class="footer">
+    <div class="footer__stage">
     <!-- Line-art centrepiece. Its vine tips run out to the screen edges as fading rules. -->
     <div class="footer__ornament" aria-hidden="true">
       <span class="footer__rule footer__rule--left" />
@@ -37,6 +38,7 @@ const links = site.footerNav.filter((link) => link.href !== '#book')
           <span class="visually-hidden">(opens in a new tab)</span>
         </a>
       </div>
+    </div>
     </div>
 
     <div class="container">
@@ -80,9 +82,25 @@ const links = site.footerNav.filter((link) => link.href !== '#book')
   /* Ornament height follows the screen height so the whole footer fits one laptop screen. */
   --orn-h: clamp(96px, 22svh, 210px);
   --orn-line: rgb(176 148 130);
-  padding-top: clamp(56px, 13svh, 128px);
+  display: flex;
+  flex-direction: column;
+  /* Always at least one full screen, so the booking section never shows beneath it
+     once you reach the bottom. The fixed navbar covers the top --header-h. */
+  min-height: 100vh;
+  min-height: 100lvh;
+  padding-top: var(--header-h);
   background: var(--color-ivory);
   overflow: hidden;
+}
+
+/* Soaks up any spare height: the ornament + headline + buttons sit centred in it,
+   weighted slightly towards the top. */
+.footer__stage {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: clamp(16px, 7svh, 72px);
 }
 
 /* ---------- Ornament ---------- */
