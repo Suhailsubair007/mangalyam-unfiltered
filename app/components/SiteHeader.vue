@@ -66,7 +66,7 @@ onBeforeUnmount(() => {
         </ul>
       </nav>
 
-      <a href="#book" class="btn btn--outline header__cta">Book Your Date</a>
+      <a href="#book" aria-haspopup="dialog" class="btn btn--outline header__cta">Book Your Date</a>
 
       <button
         ref="toggleRef"
@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
             <a :href="link.href" class="header__mobile-link" @click="closeMenu(false)">{{ link.label }}</a>
           </li>
         </ul>
-        <a href="#book" class="btn btn--primary header__mobile-cta" @click="closeMenu(false)">
+        <a href="#book" aria-haspopup="dialog" class="btn btn--primary header__mobile-cta" @click="closeMenu()">
           Book Your Date
         </a>
       </nav>

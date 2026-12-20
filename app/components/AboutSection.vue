@@ -23,7 +23,7 @@ const { about } = site
         <p class="section-label"><span class="section-label__num">02</span>About us</p>
         <h2 id="about-title" class="heading about__title">{{ about.title }}</h2>
         <p class="about__body">{{ about.body }}</p>
-        <a href="#book" class="text-link about__link">Book your date</a>
+        <a href="#book" aria-haspopup="dialog" class="text-link about__link">Book your date</a>
       </div>
     </div>
   </section>

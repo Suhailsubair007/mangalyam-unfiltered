@@ -28,7 +28,7 @@ const links = site.footerNav.filter((link) => link.href !== '#book')
     <div class="footer__lead container">
       <h2 class="footer__title">{{ site.tagline }}</h2>
       <div class="footer__actions">
-        <a href="#book" class="btn btn--primary">
+        <a href="#book" aria-haspopup="dialog" class="btn btn--primary">
           Book your date
           <span class="btn__arrow" aria-hidden="true">→</span>
         </a>
@@ -84,7 +84,7 @@ const links = site.footerNav.filter((link) => link.href !== '#book')
   --orn-line: rgb(176 148 130);
   display: flex;
   flex-direction: column;
-  /* Always at least one full screen, so the booking section never shows beneath it
+  /* Always at least one full screen, so the section above never shows
      once you reach the bottom. The fixed navbar covers the top --header-h. */
   min-height: 100vh;
   min-height: 100lvh;

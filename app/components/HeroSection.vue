@@ -13,7 +13,7 @@ const { hero } = site
       </h1>
       <p class="hero__body">{{ hero.body }}</p>
       <div class="hero__actions">
-        <a href="#book" class="btn btn--primary">
+        <a href="#book" aria-haspopup="dialog" class="btn btn--primary">
           Book your date
           <span class="btn__arrow" aria-hidden="true">→</span>
         </a>

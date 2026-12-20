@@ -17,7 +17,7 @@ Set `NUXT_PUBLIC_SITE_URL=https://mangalyamunfiltered.com` at build time **only 
 
 ## Bookings
 
-Visitors pick a date on the calendar and send a request. It is saved in the Supabase `bookings` table as `pending`.
+Any "Book your date" link (`#book`) opens the booking window. Visitors pick a date on the calendar and send a request. It is saved in the Supabase `bookings` table as `pending`.
 
 - **Confirm a booking:** in the Supabase dashboard, open Table Editor → `bookings` and change `status` to `confirmed`. The date then shows as booked. Only one booking can be confirmed per date.
 - **Free a date:** change `status` to `cancelled` or `declined`.
@@ -29,7 +29,7 @@ Copy `.env.example` to `.env` and fill in the Supabase values. The live site nee
 | Table, access rules, database functions | `supabase/schemas/bookings.sql` |
 | API routes | `server/api/availability.get.ts`, `server/api/bookings.post.ts` |
 | Validation shared by form and server | `shared/utils/booking.ts` |
-| Calendar and form | `app/components/BookingCalendar.vue`, `app/components/BookingSection.vue` |
+| Booking window and calendar (built on [Reka UI](https://reka-ui.com)) | `app/components/BookingModal.vue`, `app/components/BookingCalendar.vue` |
 
 To change the database, edit the schema file and run `npx supabase db schema declarative sync -f <name> --apply` (needs Docker and `npx supabase start`).
 

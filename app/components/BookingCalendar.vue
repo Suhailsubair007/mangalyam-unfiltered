@@ -1,116 +1,96 @@
 <script setup lang="ts">
-const props = defineProps<{
-  bookedDates: readonly string[]
-  loading: boolean
-  invalid: boolean
-  describedby?: string
-}>()
+import { parseDate, type DateValue } from '@internationalized/date'
+import {
+  CalendarCell,
+  CalendarCellTrigger,
+  CalendarGrid,
+  CalendarGridBody,
+  CalendarGridHead,
+  CalendarGridRow,
+  CalendarHeadCell,
+  CalendarHeader,
+  CalendarHeading,
+  CalendarNext,
+  CalendarPrev,
+  CalendarRoot,
+} from 'reka-ui'
 
+const props = defineProps<{ bookedDates: readonly string[]; loading: boolean }>()
+
+/** Chosen date as YYYY-MM-DD, or an empty string. */
 const selected = defineModel<string>({ required: true })
 
-const MONTHS_AHEAD = 36
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const today = parseDate(todayInIndia())
+const lastDate = today.add({ years: 3 })
 
-// The page is prerendered, so "today" is only known once it runs in the browser.
-const today = ref('')
-const monthIndex = ref(0)
-const firstMonth = ref(0)
-
-const toIndex = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1
-
-onMounted(() => {
-  today.value = todayInIndia()
-  firstMonth.value = toIndex(today.value)
-  monthIndex.value = toIndex(selected.value || today.value)
+const value = computed<DateValue | undefined>({
+  get: () => (selected.value ? parseDate(selected.value) : undefined),
+  set: (date) => (selected.value = date ? date.toString() : ''),
 })
 
 const booked = computed(() => new Set(props.bookedDates))
-const year = computed(() => Math.floor(monthIndex.value / 12))
-const month = computed(() => monthIndex.value % 12)
-const title = computed(() =>
-  today.value
-    ? new Date(year.value, month.value, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
-    : 'Loading calendar…',
-)
+const isBooked = (date: DateValue) => booked.value.has(date.toString())
 
-const leadingBlanks = computed(() => new Date(year.value, month.value, 1).getDay())
-const days = computed(() => {
-  if (!today.value) return []
-  const count = new Date(year.value, month.value + 1, 0).getDate()
-  return Array.from({ length: count }, (_, i) => {
-    const day = i + 1
-    const iso = `${year.value}-${String(month.value + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-    const isBooked = booked.value.has(iso)
-    const label = new Date(year.value, month.value, day).toLocaleDateString('en-IN', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-    return { day, iso, isBooked, isPast: iso < today.value, label: isBooked ? `${label}, booked` : label }
+function dayLabel(date: DateValue): string {
+  const label = new Date(date.year, date.month - 1, date.day).toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   })
-})
+  return isBooked(date) ? `${label}, booked` : label
+}
 </script>
 
 <template>
-  <div class="cal" role="group" aria-label="Wedding date" :aria-describedby="describedby" :aria-busy="loading">
-    <div class="cal__bar">
-      <button
-        type="button"
-        class="cal__nav"
-        aria-label="Previous month"
-        :disabled="monthIndex <= firstMonth"
-        @click="monthIndex--"
-      >
-        ←
-      </button>
-      <p class="cal__title" aria-live="polite">{{ title }}</p>
-      <button
-        type="button"
-        class="cal__nav"
-        aria-label="Next month"
-        :disabled="!today || monthIndex >= firstMonth + MONTHS_AHEAD"
-        @click="monthIndex++"
-      >
-        →
-      </button>
-    </div>
+  <CalendarRoot
+    v-slot="{ weekDays, grid }"
+    v-model="value"
+    class="cal"
+    locale="en-IN"
+    weekday-format="short"
+    calendar-label="Wedding date"
+    :week-starts-on="0"
+    :default-placeholder="value ?? today"
+    :min-value="today"
+    :max-value="lastDate"
+    :is-date-unavailable="isBooked"
+    :aria-busy="loading"
+    fixed-weeks
+    prevent-deselect
+  >
+    <CalendarHeader class="cal__bar">
+      <CalendarHeading class="cal__title" />
+      <div class="cal__navs">
+        <CalendarPrev class="cal__nav" aria-label="Previous month">←</CalendarPrev>
+        <CalendarNext class="cal__nav" aria-label="Next month">→</CalendarNext>
+      </div>
+    </CalendarHeader>
 
-    <div class="cal__grid cal__weekdays" aria-hidden="true">
-      <span v-for="name in WEEKDAYS" :key="name">{{ name }}</span>
-    </div>
+    <CalendarGrid v-for="month in grid" :key="month.value.toString()" class="cal__grid">
+      <CalendarGridHead>
+        <CalendarGridRow>
+          <CalendarHeadCell v-for="day in weekDays" :key="day" class="cal__weekday">{{ day }}</CalendarHeadCell>
+        </CalendarGridRow>
+      </CalendarGridHead>
+      <CalendarGridBody>
+        <CalendarGridRow v-for="(week, i) in month.rows" :key="i">
+          <CalendarCell v-for="date in week" :key="date.toString()" :date="date" class="cal__cell">
+            <CalendarCellTrigger :day="date" :month="month.value" :aria-label="dayLabel(date)" class="cal__day" />
+          </CalendarCell>
+        </CalendarGridRow>
+      </CalendarGridBody>
+    </CalendarGrid>
 
-    <div class="cal__grid cal__days">
-      <button
-        v-for="(d, i) in days"
-        :key="d.iso"
-        type="button"
-        class="cal__day"
-        :class="{ 'cal__day--booked': d.isBooked }"
-        :style="i === 0 ? { gridColumnStart: leadingBlanks + 1 } : undefined"
-        :disabled="d.isPast || d.isBooked"
-        :aria-label="d.label"
-        :aria-pressed="selected === d.iso"
-        :aria-current="d.iso === today ? 'date' : undefined"
-        :data-invalid="invalid || undefined"
-        @click="selected = d.iso"
-      >
-        {{ d.day }}
-      </button>
-    </div>
-
-    <p class="cal__key"><span class="cal__key-mark" aria-hidden="true">12</span> Already booked</p>
-  </div>
+    <ul class="cal__key" aria-hidden="true">
+      <li><span class="cal__swatch cal__swatch--selected" />Your date</li>
+      <li><span class="cal__swatch cal__swatch--booked" />Already booked</li>
+    </ul>
+  </CalendarRoot>
 </template>
 
-<style scoped>
-.cal {
-  padding: 14px;
-  border: 1px solid rgb(249 245 238 / 0.28);
-  border-radius: var(--radius);
-  background: rgb(249 245 238 / 0.06);
-}
-
+<!-- Not scoped: these classes land on elements rendered inside Reka UI components. -->
+<style>
 .cal__bar {
   display: flex;
   align-items: center;
@@ -119,96 +99,140 @@ const days = computed(() => {
 
 .cal__title {
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: 1.5rem;
   font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-burgundy);
 }
 
-.cal__nav,
-.cal__day {
-  min-height: 44px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+.cal__navs {
+  display: flex;
+  gap: 8px;
+}
+
+.cal__nav {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
   background: none;
-  color: var(--color-ivory);
+  color: var(--color-burgundy);
   cursor: pointer;
   transition: background-color var(--dur) var(--ease);
 }
 
-.cal__nav {
-  width: 44px;
+.cal__nav:hover:not([data-disabled]) {
+  background: var(--color-ivory-deep);
 }
 
-.cal__nav:disabled {
-  opacity: 0.3;
+.cal__nav[data-disabled] {
+  opacity: 0.35;
   cursor: default;
 }
 
 .cal__grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
 
-.cal__weekdays {
-  margin: 8px 0 4px;
-  font-size: 0.75rem;
+.cal__weekday {
+  padding: 6px 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.cal__cell {
+  padding: 1px;
   text-align: center;
-  color: rgb(249 245 238 / 0.7);
-}
-
-/* Room for six weeks, so the form does not jump between months. */
-.cal__days {
-  grid-auto-rows: 44px;
-  min-height: 284px;
 }
 
 .cal__day {
-  padding: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  max-width: 100%;
+  height: 44px;
+  margin-inline: auto;
+  border-radius: 50%;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur) var(--ease);
 }
 
-.cal__nav:hover:not(:disabled),
-.cal__day:hover:not(:disabled) {
-  background: rgb(249 245 238 / 0.14);
+.cal__day:hover {
+  background: var(--color-ivory-deep);
 }
 
-.cal__day[aria-current='date'] {
-  border-color: rgb(249 245 238 / 0.4);
+.cal__day:focus-visible {
+  border-radius: 50%;
 }
 
-.cal__day:disabled {
-  color: rgb(249 245 238 / 0.35);
+.cal__day[data-today]::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-gold);
+}
+
+.cal__day[data-disabled] {
+  background: none;
+  color: rgb(41 35 33 / 0.32);
+  cursor: default;
+}
+
+.cal__day[data-unavailable] {
+  background: #eadbd3;
+  color: #7a5a55;
+  text-decoration: line-through;
   cursor: not-allowed;
 }
 
-.cal__day--booked:disabled,
-.cal__key-mark {
-  background: rgb(0 0 0 / 0.28);
-  color: rgb(249 245 238 / 0.7);
-  text-decoration: line-through;
-}
-
-.cal__day[aria-pressed='true'] {
-  background: var(--color-gold);
-  color: var(--color-burgundy-dark);
+.cal__day[data-selected] {
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
   font-weight: 600;
 }
 
-.cal :focus-visible {
-  box-shadow: 0 0 0 2px var(--color-burgundy), 0 0 0 4px var(--color-gold);
+/* Six rows are always rendered so the window keeps its height; hide the spill-over days. */
+.cal__day[data-outside-view] {
+  visibility: hidden;
 }
 
 .cal__key {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-  font-size: 0.86rem;
-  color: rgb(249 245 238 / 0.8);
+  gap: 22px;
+  margin-top: 8px;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
 }
 
-.cal__key-mark {
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
+.cal__key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal__swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.cal__swatch--selected {
+  background: var(--color-burgundy);
+}
+
+.cal__swatch--booked {
+  background: linear-gradient(#7a5a55, #7a5a55) center / 100% 1px no-repeat #eadbd3;
 }
 </style>

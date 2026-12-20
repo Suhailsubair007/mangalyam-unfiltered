@@ -25,6 +25,11 @@ const { services } = site
 </template>
 
 <style scoped>
+/* The footer below has the same background and its own space at the top. */
+.services {
+  padding-bottom: 0;
+}
+
 .services__title {
   margin-top: 16px;
   max-width: 20ch;
