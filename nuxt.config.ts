@@ -8,6 +8,9 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   runtimeConfig: {
+    // Server only. Set with NUXT_SUPABASE_URL and NUXT_SUPABASE_PUBLISHABLE_KEY.
+    supabaseUrl: '',
+    supabasePublishableKey: '',
     public: {
       // Leave empty until the production domain is confirmed.
       // Set NUXT_PUBLIC_SITE_URL=https://mangalyamunfiltered.com at build time.
@@ -59,7 +62,7 @@ export default defineNuxtConfig({
     },
   },
 
-  // Converts the PNG sources to responsive WebP/AVIF at generate time.
+  // Converts the PNG sources to responsive WebP/AVIF at build time.
   image: {
     format: ['avif', 'webp'],
     quality: 65,
@@ -72,6 +75,12 @@ export default defineNuxtConfig({
     image: { format: ['webp'] },
   },
 
+  // Optimise every image at build time. Without this, a server build would ship the
+  // original PNGs, because the Worker cannot resize images itself.
+  $production: {
+    image: { provider: 'ipxStatic' },
+  },
+
   experimental: {
     // The page has no async data, so inline the tiny payload instead of making
     // a separate _payload.json request that competes with the hero image.
@@ -79,6 +88,9 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    // The page is prerendered; only /api/* runs on the server (a Cloudflare Worker).
+    preset: 'cloudflare_module',
+    cloudflare: { deployConfig: true, nodeCompat: true },
     prerender: {
       routes: ['/'],
       crawlLinks: true,

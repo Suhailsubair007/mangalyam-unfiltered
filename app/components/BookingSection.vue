@@ -3,18 +3,7 @@ import { site } from '~/data/site'
 
 const { booking, email, instagram } = site
 
-interface FormState {
-  name: string
-  email: string
-  phone: string
-  date: string
-  location: string
-  message: string
-}
-
-type FieldKey = 'name' | 'contact' | 'email' | 'phone' | 'date' | 'location'
-
-const form = reactive<FormState>({
+const form = reactive<BookingInput>({
   name: '',
   email: '',
   phone: '',
@@ -23,41 +12,40 @@ const form = reactive<FormState>({
   message: '',
 })
 
-const errors = reactive<Partial<Record<FieldKey, string>>>({})
+const website = ref('') // Hidden spam trap, see server/api/bookings.post.ts
+const errors = ref<BookingErrors>({})
 const submitted = ref(false)
-const composed = ref(false)
-const minDate = ref<string | undefined>(undefined)
+const sending = ref(false)
+const failed = ref(false)
+const requestedDate = ref('')
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const PHONE_RE = /^\+?[\d\s()-]{7,20}$/
+const bookedDates = ref<string[]>([])
+const loadingDates = ref(true)
+const datesFailed = ref(false)
 
-onMounted(() => {
-  const now = new Date()
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
-  minDate.value = local.toISOString().slice(0, 10)
-})
-
-function validate(): boolean {
-  for (const key of Object.keys(errors) as FieldKey[]) delete errors[key]
-
-  if (!form.name.trim()) errors.name = 'Please tell us your name.'
-
-  const emailVal = form.email.trim()
-  const phoneVal = form.phone.trim()
-  if (!emailVal && !phoneVal) {
-    errors.contact = 'Please share an email address or a phone number so we can reply.'
+async function loadBookedDates() {
+  loadingDates.value = true
+  try {
+    const res = await $fetch('/api/availability')
+    bookedDates.value = res.bookedDates
+    datesFailed.value = false
+  } catch {
+    // The server checks the date again on submit, so the form still works without this.
+    datesFailed.value = true
+  } finally {
+    loadingDates.value = false
   }
-  if (emailVal && !EMAIL_RE.test(emailVal)) errors.email = 'Please enter a valid email address.'
-  if (phoneVal && !PHONE_RE.test(phoneVal)) errors.phone = 'Please enter a valid phone number.'
-
-  if (!form.date) errors.date = 'Please choose your wedding date.'
-  if (!form.location.trim()) errors.location = 'Please tell us where the wedding will be.'
-
-  return Object.keys(errors).length === 0
 }
 
-function fieldError(key: FieldKey): string | undefined {
-  return submitted.value ? errors[key] : undefined
+onMounted(loadBookedDates)
+
+function validate(): boolean {
+  errors.value = validateBooking(form)
+  return Object.keys(errors.value).length === 0
+}
+
+function fieldError(key: BookingErrorKey): string | undefined {
+  return submitted.value ? errors.value[key] : undefined
 }
 
 function formatDate(value: string): string {
@@ -83,18 +71,44 @@ function buildMailto(): string {
 
 const formRef = ref<HTMLFormElement | null>(null)
 
-function onSubmit() {
+function focusFirstError() {
+  nextTick(() => {
+    formRef.value
+      ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]:not(:disabled)')
+      ?.focus()
+  })
+}
+
+async function onSubmit() {
+  if (sending.value) return
   submitted.value = true
-  composed.value = false
-  if (!validate()) {
-    nextTick(() => {
-      formRef.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-    })
-    return
+  failed.value = false
+  requestedDate.value = ''
+  if (!validate()) return focusFirstError()
+
+  sending.value = true
+  try {
+    await $fetch('/api/bookings', { method: 'POST', body: { ...form, website: website.value } })
+    requestedDate.value = form.date
+    submitted.value = false
+    Object.assign(form, { name: '', email: '', phone: '', date: '', location: '', message: '' })
+  } catch (err) {
+    const { statusCode, data } = err as { statusCode?: number; data?: { data?: { errors?: BookingErrors } } }
+    if (statusCode === 409) {
+      await loadBookedDates()
+      form.date = ''
+      await nextTick() // let the live re-validation run before setting a clearer message
+      errors.value = { date: 'Sorry, that date has just been booked. Please choose another.' }
+      focusFirstError()
+    } else if (statusCode === 422 && data?.data?.errors) {
+      errors.value = data.data.errors
+      focusFirstError()
+    } else {
+      failed.value = true
+    }
+  } finally {
+    sending.value = false
   }
-  // No data is stored or sent anywhere: this only opens the visitor's own email app.
-  window.location.href = buildMailto()
-  composed.value = true
 }
 
 // Re-validate live once the user has tried to submit.
@@ -182,59 +196,71 @@ watch(form, () => {
           <p v-if="fieldError('contact')" id="e-contact" class="field__error">{{ fieldError('contact') }}</p>
         </fieldset>
 
-        <div class="field-row">
-          <div class="field">
-            <label for="f-date">Wedding date <span aria-hidden="true">*</span></label>
-            <input
-              id="f-date"
-              v-model="form.date"
-              type="date"
-              name="date"
-              :min="minDate"
-              required
-              :aria-invalid="!!fieldError('date')"
-              :aria-describedby="fieldError('date') ? 'e-date' : undefined"
-            />
-            <p v-if="fieldError('date')" id="e-date" class="field__error">{{ fieldError('date') }}</p>
-          </div>
-          <div class="field">
-            <label for="f-location">Wedding location <span aria-hidden="true">*</span></label>
-            <input
-              id="f-location"
-              v-model="form.location"
-              type="text"
-              name="location"
-              autocomplete="address-level2"
-              placeholder="e.g. Guruvayur, Thrissur"
-              required
-              :aria-invalid="!!fieldError('location')"
-              :aria-describedby="fieldError('location') ? 'e-location' : undefined"
-            />
-            <p v-if="fieldError('location')" id="e-location" class="field__error">{{ fieldError('location') }}</p>
-          </div>
+        <div class="field">
+          <p class="field__label">Wedding date <span aria-hidden="true">*</span></p>
+          <BookingCalendar
+            v-model="form.date"
+            :booked-dates="bookedDates"
+            :loading="loadingDates"
+            :invalid="!!fieldError('date')"
+            :describedby="fieldError('date') ? 'e-date' : 'h-date'"
+          />
+          <p id="h-date" class="field__hint" aria-live="polite">
+            <template v-if="form.date">Your date: {{ formatDate(form.date) }}</template>
+            <template v-else-if="datesFailed">
+              We couldn’t load the booked dates. You can still choose a date and we’ll check it for you.
+            </template>
+            <template v-else>Choose an available date.</template>
+          </p>
+          <p v-if="fieldError('date')" id="e-date" class="field__error">{{ fieldError('date') }}</p>
+        </div>
+
+        <div class="field">
+          <label for="f-location">Wedding location <span aria-hidden="true">*</span></label>
+          <input
+            id="f-location"
+            v-model="form.location"
+            type="text"
+            name="location"
+            autocomplete="address-level2"
+            placeholder="e.g. Guruvayur, Thrissur"
+            required
+            :aria-invalid="!!fieldError('location')"
+            :aria-describedby="fieldError('location') ? 'e-location' : undefined"
+          />
+          <p v-if="fieldError('location')" id="e-location" class="field__error">{{ fieldError('location') }}</p>
         </div>
 
         <div class="field">
           <label for="f-message">A little about your wedding <span class="field__optional">(optional)</span></label>
-          <textarea id="f-message" v-model="form.message" name="message" rows="4" />
+          <textarea id="f-message" v-model="form.message" name="message" rows="4" :maxlength="BOOKING_LIMITS.message" />
+          <p v-if="fieldError('message')" class="field__error">{{ fieldError('message') }}</p>
+        </div>
+
+        <div class="visually-hidden" aria-hidden="true">
+          <label for="f-website">Leave this empty</label>
+          <input id="f-website" v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" />
         </div>
 
         <div class="book__submit">
-          <button type="submit" class="btn btn--gold">
-            Open email enquiry
+          <button type="submit" class="btn btn--gold" :aria-disabled="sending">
+            {{ sending ? 'Sending…' : 'Request this date' }}
             <span class="btn__arrow" aria-hidden="true">→</span>
           </button>
           <p class="book__submit-note">
-            This opens your own email app with your details filled in — nothing is sent until you press send.
+            We save these details only to reply to your request. Your date is booked once we confirm it with you.
           </p>
         </div>
 
-        <p class="book__status" role="status" aria-live="polite">
-          <template v-if="composed">
-            Your email app should now be open with your enquiry. If nothing opened, write to us directly at
-            <a :href="`mailto:${email}`">{{ email }}</a>.
-          </template>
-        </p>
+        <div role="status" aria-live="polite">
+          <p v-if="requestedDate" class="book__status">
+            Thank you! We’ve received your request for {{ formatDate(requestedDate) }} and will be in touch to confirm.
+          </p>
+          <p v-else-if="failed" class="book__status">
+            Sorry, we couldn’t send your request. Please try again, or
+            <a :href="buildMailto()">email it to us instead</a>.
+          </p>
+        </div>
       </form>
     </div>
   </section>
@@ -354,7 +380,8 @@ watch(form, () => {
   margin-top: 10px;
 }
 
-.field label {
+.field label,
+.field__label {
   font-size: 0.95rem;
   font-weight: 500;
 }
@@ -407,6 +434,11 @@ watch(form, () => {
   border-color: #f0b4a8;
 }
 
+.field__hint {
+  font-size: 0.9rem;
+  color: rgb(249 245 238 / 0.8);
+}
+
 .field__error {
   font-size: 0.88rem;
   color: #ffd2c7;
@@ -429,10 +461,6 @@ watch(form, () => {
   flex: 1 1 240px;
   font-size: 0.86rem;
   color: rgb(249 245 238 / 0.7);
-}
-
-.book__status:empty {
-  display: none;
 }
 
 .book__status {

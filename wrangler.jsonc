@@ -1,10 +1,7 @@
 {
-  // Cloudflare Workers static-assets config.
-  // Build first with `npm run generate`, then `npx wrangler deploy` uploads .output/public.
+  // Cloudflare Workers config: prerendered page plus the /api/* booking server.
+  // Build first with `npm run build`, then run `npx wrangler deploy`.
+  // The build adds the Worker entry and assets folder to this config by itself.
   "name": "mangalyam-unfiltered",
-  "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": ".output/public",
-    "not_found_handling": "404-page"
-  }
+  "compatibility_date": "2026-12-01"
 }
