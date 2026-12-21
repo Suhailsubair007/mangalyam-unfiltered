@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
     name: text('name'),
     email: text('email'),
     phone: text('phone'),
-    date: text('date'),
+    dates: Array.isArray(body?.dates) ? body.dates.map(String) : [],
     location: text('location'),
     message: text('message'),
   }
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const { error } = await useSupabase(event).rpc('request_booking', {
-    p_event_date: input.date,
+    p_event_dates: input.dates,
     p_name: input.name,
     p_email: input.email,
     p_phone: input.phone,

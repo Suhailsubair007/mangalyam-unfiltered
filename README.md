@@ -17,10 +17,10 @@ Set `NUXT_PUBLIC_SITE_URL=https://mangalyamunfiltered.com` at build time **only 
 
 ## Bookings
 
-Any "Book your date" link (`#book`) opens the booking window. Visitors pick a date on the calendar and send a request. It is saved in the Supabase `bookings` table as `pending`.
+Any "Book your date" link (`#book`) opens the booking window. Visitors pick one or more dates (up to 10) on the calendar and send a request. It is saved in the Supabase `bookings` table as `pending`.
 
-- **Confirm a booking:** in the Supabase dashboard, open Table Editor → `bookings` and change `status` to `confirmed`. The date then shows as booked. Only one booking can be confirmed per date.
-- **Free a date:** change `status` to `cancelled` or `declined`.
+- **Confirm a booking:** in the Supabase dashboard, open Table Editor → `bookings` and change `status` to `confirmed`. All its dates then show as booked. Two confirmed bookings can never share a date.
+- **Free the dates:** change `status` to `cancelled` or `declined`.
 
 Copy `.env.example` to `.env` and fill in the Supabase values. The live site needs `NUXT_SUPABASE_URL` and `NUXT_SUPABASE_PUBLISHABLE_KEY` as Cloudflare Worker variables too.
 

@@ -4,7 +4,8 @@ export interface BookingInput {
   name: string
   email: string
   phone: string
-  date: string
+  /** YYYY-MM-DD */
+  dates: string[]
   location: string
   message: string
 }
@@ -13,7 +14,7 @@ export type BookingErrorKey = keyof BookingInput | 'contact'
 export type BookingErrors = Partial<Record<BookingErrorKey, string>>
 
 /** Same limits as the checks in supabase/schemas/bookings.sql. */
-export const BOOKING_LIMITS = { name: 120, email: 254, phone: 20, location: 200, message: 2000 } as const
+export const BOOKING_LIMITS = { name: 120, email: 254, phone: 20, location: 200, message: 2000, dates: 10 } as const
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_RE = /^\+?[\d\s()-]{7,20}$/
@@ -47,8 +48,12 @@ export function validateBooking(input: BookingInput): BookingErrors {
   }
   if (phone && !PHONE_RE.test(phone)) errors.phone = 'Please enter a valid phone number.'
 
-  if (!isRealDate(input.date)) errors.date = 'Please choose your wedding date.'
-  else if (input.date < todayInIndia()) errors.date = 'Please choose a date in the future.'
+  const today = todayInIndia()
+  if (!input.dates.length || !input.dates.every(isRealDate)) errors.dates = 'Please choose your wedding date.'
+  else if (input.dates.some((date) => date < today)) errors.dates = 'Please choose dates in the future.'
+  else if (input.dates.length > BOOKING_LIMITS.dates) {
+    errors.dates = `Please choose up to ${BOOKING_LIMITS.dates} dates.`
+  }
 
   if (!location) errors.location = 'Please tell us where the wedding will be.'
   else if (location.length > BOOKING_LIMITS.location) errors.location = 'Please enter a shorter location.'

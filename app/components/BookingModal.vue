@@ -10,7 +10,7 @@ import {
 } from 'reka-ui'
 import { site } from '~/data/site'
 
-/** Booking window: choose a date, add details, done. Opened by any link to #book. */
+/** Booking window: choose dates, add details, done. Opened by any link to #book. */
 defineProps<{ image: string }>()
 const open = defineModel<boolean>('open', { required: true })
 
@@ -18,14 +18,14 @@ const { booking, email, instagram } = site
 
 // Kept here, outside the dialog content, so closing by accident loses nothing.
 const step = ref<'date' | 'details' | 'done'>('date')
-const form = reactive<BookingInput>({ name: '', email: '', phone: '', date: '', location: '', message: '' })
+const form = reactive<BookingInput>({ name: '', email: '', phone: '', dates: [], location: '', message: '' })
 const website = ref('') // Hidden spam trap, see server/api/bookings.post.ts
 const errors = ref<BookingErrors>({})
 const dateError = ref('')
 const submitted = ref(false)
 const sending = ref(false)
 const failed = ref(false)
-const requestedDate = ref('')
+const requestedDates = ref<string[]>([])
 
 const bookedDates = ref<string[]>([])
 const loadingDates = ref(true)
@@ -37,7 +37,7 @@ async function loadBookedDates() {
     const res = await $fetch('/api/availability')
     bookedDates.value = res.bookedDates
     datesFailed.value = false
-    if (step.value !== 'done' && res.bookedDates.includes(form.date)) dateTaken()
+    if (step.value !== 'done') removeTakenDates()
   } catch {
     // The server checks the date again on submit, so booking still works without this.
     datesFailed.value = true
@@ -46,10 +46,14 @@ async function loadBookedDates() {
   }
 }
 
-function dateTaken() {
-  form.date = ''
+/** Drops chosen dates that someone else has booked meanwhile, and says so. */
+function removeTakenDates() {
+  const taken = form.dates.filter((date) => bookedDates.value.includes(date))
+  if (!taken.length) return
+  form.dates = form.dates.filter((date) => !taken.includes(date))
   goTo('date')
-  dateError.value = 'Sorry, that date has just been booked. Please choose another.'
+  const next = form.dates.length ? 'Your other dates are still selected.' : 'Please choose another.'
+  dateError.value = `Sorry, ${formatDates(taken)} ${taken.length > 1 ? 'have' : 'has'} just been booked. ${next}`
 }
 
 watch(
@@ -76,7 +80,7 @@ function goTo(next: typeof step.value) {
 }
 
 function continueToDetails() {
-  if (form.date) goTo('details')
+  if (form.dates.length) goTo('details')
   else dateError.value = 'Please choose your wedding date.'
 }
 
@@ -91,7 +95,6 @@ function fieldError(key: BookingErrorKey): string | undefined {
 
 // Re-validate live once the visitor has tried to submit.
 watch(form, () => {
-  if (form.date) dateError.value = ''
   if (submitted.value) validate()
 })
 
@@ -106,9 +109,9 @@ async function onSubmit() {
   submitted.value = true
   failed.value = false
   if (!validate()) {
-    if (errors.value.date) {
+    if (errors.value.dates) {
       goTo('date')
-      dateError.value = errors.value.date
+      dateError.value = errors.value.dates
     } else {
       focusFirstError()
     }
@@ -118,15 +121,18 @@ async function onSubmit() {
   sending.value = true
   try {
     await $fetch('/api/bookings', { method: 'POST', body: { ...form, website: website.value } })
-    requestedDate.value = form.date
+    requestedDates.value = form.dates
     submitted.value = false
-    Object.assign(form, { name: '', email: '', phone: '', date: '', location: '', message: '' })
+    Object.assign(form, { name: '', email: '', phone: '', dates: [], location: '', message: '' })
     goTo('done')
   } catch (err) {
     const { statusCode, data } = err as { statusCode?: number; data?: { data?: { errors?: BookingErrors } } }
     if (statusCode === 409) {
-      dateTaken()
-      loadBookedDates()
+      await loadBookedDates()
+      if (step.value === 'details') {
+        goTo('date')
+        dateError.value = 'Sorry, one of your dates has just been booked. Please choose again.'
+      }
     } else if (statusCode === 422 && data?.data?.errors) {
       errors.value = data.data.errors
       focusFirstError()
@@ -138,20 +144,31 @@ async function onSubmit() {
   }
 }
 
-function formatDate(value: string, weekday?: 'long'): string {
-  const [y, m, d] = value.split('-').map(Number)
-  if (!y || !m || !d) return value
-  return new Date(y, m - 1, d).toLocaleDateString('en-IN', { weekday, day: 'numeric', month: 'long', year: 'numeric' })
+/** "Monday, 8 February 2027" for one date, "8, 9 and 12 February 2027" for several. */
+function formatDates(dates: readonly string[]): string {
+  const toDate = (iso: string) => new Date(`${iso}T12:00:00`)
+  if (dates.length === 1) {
+    return toDate(dates[0]!).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  }
+  const months = new Map<string, string[]>()
+  for (const iso of dates) {
+    const month = toDate(iso).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+    months.set(month, [...(months.get(month) ?? []), String(Number(iso.slice(8)))])
+  }
+  const list = new Intl.ListFormat('en-IN')
+  return [...months].map(([month, days]) => `${list.format(days)} ${month}`).join(' · ')
 }
+
+const several = computed(() => form.dates.length > 1)
 
 const mailto = computed(() => {
   const lines = [`Name: ${form.name.trim()}`]
   if (form.email.trim()) lines.push(`Email: ${form.email.trim()}`)
   if (form.phone.trim()) lines.push(`Phone: ${form.phone.trim()}`)
-  lines.push(`Wedding date: ${formatDate(form.date)}`, `Wedding location: ${form.location.trim()}`)
+  lines.push(`Wedding ${several.value ? 'dates' : 'date'}: ${formatDates(form.dates)}`, `Wedding location: ${form.location.trim()}`)
   if (form.message.trim()) lines.push('', form.message.trim())
 
-  const subject = `Wedding enquiry — ${form.name.trim()}, ${formatDate(form.date)}`
+  const subject = `Wedding enquiry — ${form.name.trim()}, ${formatDates(form.dates)}`
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`
 })
 </script>
@@ -183,16 +200,21 @@ const mailto = computed(() => {
           <template v-if="step === 'date'">
             <div class="bk__body">
               <h3 ref="headingRef" tabindex="-1" class="bk__heading">When is your wedding?</h3>
-              <BookingCalendar v-model="form.date" :booked-dates="bookedDates" :loading="loadingDates" />
+              <BookingCalendar
+                v-model="form.dates"
+                :booked-dates="bookedDates"
+                :loading="loadingDates"
+                @update:model-value="dateError = ''"
+              />
               <p v-if="datesFailed" class="bk__note">
-                We couldn’t load the booked dates. You can still choose a date and we’ll check it for you.
+                We couldn’t load the booked dates. You can still choose your dates and we’ll check them for you.
               </p>
             </div>
             <div class="bk__foot">
               <p class="bk__foot-text" role="status">
                 <span v-if="dateError" class="bk__error">{{ dateError }}</span>
-                <template v-else-if="form.date">{{ formatDate(form.date, 'long') }}</template>
-                <template v-else>Choose an available date</template>
+                <template v-else-if="form.dates.length">{{ formatDates(form.dates) }}</template>
+                <template v-else>Choose one or more dates</template>
               </p>
               <button type="button" class="btn btn--primary" @click="continueToDetails">
                 Continue
@@ -206,9 +228,9 @@ const mailto = computed(() => {
             <div class="bk__body">
               <h3 ref="headingRef" tabindex="-1" class="bk__heading">Tell us about you both</h3>
               <p class="bk__date">
-                {{ formatDate(form.date, 'long') }}
+                {{ formatDates(form.dates) }}
                 <button type="button" class="bk__change" @click="goTo('date')">
-                  Change<span class="visually-hidden"> date</span>
+                  Change<span class="visually-hidden"> dates</span>
                 </button>
               </p>
 
@@ -299,10 +321,10 @@ const mailto = computed(() => {
                 <span v-if="failed" class="bk__error">
                   Sorry, we couldn’t send your request. Please try again, or <a :href="mailto">email it to us</a>.
                 </span>
-                <template v-else>Your date is booked once we confirm it with you.</template>
+                <template v-else>Your {{ several ? 'dates are' : 'date is' }} booked once we confirm with you.</template>
               </p>
               <button type="submit" class="btn btn--primary" :aria-disabled="sending">
-                {{ sending ? 'Sending…' : 'Request this date' }}
+                {{ sending ? 'Sending…' : several ? 'Request these dates' : 'Request this date' }}
               </button>
             </div>
           </form>
@@ -314,8 +336,8 @@ const mailto = computed(() => {
               <path d="m21 33 8 8 15-17" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <h3 ref="headingRef" tabindex="-1" class="bk__heading">Thank you. We’ve received your request.</h3>
-            <p class="bk__done-date">{{ formatDate(requestedDate, 'long') }}</p>
-            <p>We’ll be in touch soon to confirm your date.</p>
+            <p class="bk__done-date">{{ formatDates(requestedDates) }}</p>
+            <p>We’ll be in touch soon to confirm.</p>
             <div class="bk__done-actions">
               <button type="button" class="btn btn--primary" @click="open = false">Done</button>
               <a :href="instagram.url" class="text-link" target="_blank" rel="noopener noreferrer">

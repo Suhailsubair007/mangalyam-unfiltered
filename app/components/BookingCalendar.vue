@@ -17,19 +17,43 @@ import {
 
 const props = defineProps<{ bookedDates: readonly string[]; loading: boolean }>()
 
-/** Chosen date as YYYY-MM-DD, or an empty string. */
-const selected = defineModel<string>({ required: true })
+/** Chosen dates as YYYY-MM-DD, earliest first. */
+const selected = defineModel<string[]>({ required: true })
 
 const today = parseDate(todayInIndia())
 const lastDate = today.add({ years: 3 })
 
-const value = computed<DateValue | undefined>({
-  get: () => (selected.value ? parseDate(selected.value) : undefined),
-  set: (date) => (selected.value = date ? date.toString() : ''),
+const value = computed<DateValue[]>({
+  get: () => selected.value.map((date) => parseDate(date)),
+  set: (dates) => {
+    const before = selected.value
+    const after = (dates ?? []).map((date) => date.toString()).sort()
+    const clicked = after.find((date) => !before.includes(date)) ?? before.find((date) => !after.includes(date))
+    if (clicked) stayOn(parseDate(clicked))
+    selected.value = after
+  },
 })
+
+// The date in view. After every change Reka UI moves to the last chosen date, which can be
+// in another month, so hold the view on the clicked date until that update has passed.
+const view = shallowRef<DateValue>(value.value[0] ?? today)
+let held: DateValue | undefined
+
+function stayOn(date: DateValue) {
+  view.value = held = date
+  nextTick(() => (held = undefined))
+}
+
+function onViewChange(date: DateValue) {
+  view.value = held ?? date
+}
 
 const booked = computed(() => new Set(props.bookedDates))
 const isBooked = (date: DateValue) => booked.value.has(date.toString())
+
+// Once the limit is reached, only chosen dates stay clickable (to remove them).
+const isOverLimit = (date: DateValue) =>
+  selected.value.length >= BOOKING_LIMITS.dates && !selected.value.includes(date.toString())
 
 function dayLabel(date: DateValue): string {
   const label = new Date(date.year, date.month - 1, date.day).toLocaleDateString('en-IN', {
@@ -49,15 +73,17 @@ function dayLabel(date: DateValue): string {
     class="cal"
     locale="en-IN"
     weekday-format="short"
-    calendar-label="Wedding date"
+    calendar-label="Wedding dates"
     :week-starts-on="0"
-    :default-placeholder="value ?? today"
+    :placeholder="view"
     :min-value="today"
     :max-value="lastDate"
     :is-date-unavailable="isBooked"
+    :is-date-disabled="isOverLimit"
     :aria-busy="loading"
+    @update:placeholder="onViewChange"
     fixed-weeks
-    prevent-deselect
+    multiple
   >
     <CalendarHeader class="cal__bar">
       <CalendarHeading class="cal__title" />
@@ -83,7 +109,7 @@ function dayLabel(date: DateValue): string {
     </CalendarGrid>
 
     <ul class="cal__key" aria-hidden="true">
-      <li><span class="cal__swatch cal__swatch--selected" />Your date</li>
+      <li><span class="cal__swatch cal__swatch--selected" />Selected</li>
       <li><span class="cal__swatch cal__swatch--booked" />Already booked</li>
     </ul>
   </CalendarRoot>
