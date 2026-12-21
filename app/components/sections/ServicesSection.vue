@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import { site } from '~/data/site'
-
-const { services } = site
+import { services } from '~/data/sections'
 </script>
 
 <template>
   <section id="services" class="services section" aria-labelledby="services-title">
     <div class="container">
       <header class="services__header">
-        <p class="section-label"><span class="section-label__num">03</span>What we do</p>
+        <SectionLabel number="03">{{ services.label }}</SectionLabel>
         <h2 id="services-title" class="heading services__title">{{ services.title }}</h2>
         <p class="lede services__intro">{{ services.intro }}</p>
       </header>
 
       <ol class="services__list">
-        <li v-for="(item, i) in services.items" :key="item.id" class="services__item">
-          <span class="services__num" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
+        <li v-for="(item, index) in services.items" :key="item.id" class="services__item">
+          <span class="services__number" aria-hidden="true">{{ formatIndex(index) }}</span>
           <h3 class="services__name">{{ item.title }}</h3>
           <p class="services__desc">{{ item.description }}</p>
         </li>
@@ -54,7 +52,7 @@ const { services } = site
   border-top: 1px solid rgb(121 25 35 / 0.28);
 }
 
-.services__num {
+.services__number {
   display: block;
   font-size: 0.78rem;
   letter-spacing: 0.12em;

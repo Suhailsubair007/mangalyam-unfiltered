@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { site, type WorkItem } from '~/data/site'
-
-const { work, instagram } = site
-const hasVideos = work.items.some((item: WorkItem) => !!item.videoSrc)
+import { work } from '~/data/sections'
+import { site } from '~/data/site'
+import type { WorkItem } from '~/types/content'
 
 const activeItem = ref<WorkItem | null>(null)
 let lastTrigger: HTMLElement | null = null
@@ -23,19 +22,18 @@ function closeReel() {
     <div class="container">
       <header class="work__header">
         <div>
-          <p class="section-label"><span class="section-label__num">01</span>Our work</p>
+          <SectionLabel number="01">{{ work.label }}</SectionLabel>
           <h2 id="work-title" class="heading work__title">{{ work.title }}</h2>
           <p class="lede work__intro">{{ work.intro }}</p>
         </div>
-        <a :href="instagram.url" class="text-link work__link" target="_blank" rel="noopener noreferrer">
-          <InstagramIcon :size="18" />
-          View more on Instagram
-          <span class="visually-hidden">(opens in a new tab)</span>
-        </a>
+        <ExternalLink :href="site.instagram.url" class="text-link work__link">
+          <InstagramIcon />
+          {{ work.instagramLink }}
+        </ExternalLink>
       </header>
 
       <ul class="work__grid">
-        <li v-for="(item, i) in work.items" :key="item.id">
+        <li v-for="(item, index) in work.items" :key="item.id">
           <figure class="work__card">
             <div class="work__media" :style="placeholderStyle(item.image, item.focus)">
               <NuxtPicture
@@ -45,13 +43,13 @@ function closeReel() {
                 height="1536"
                 sizes="100vw sm:50vw lg:33vw"
                 loading="lazy"
-                :img-attrs="{ style: `object-position: ${item.focus ?? '50% 50%'}` }"
+                :img-attrs="{ style: `object-position: ${item.focus}` }"
               />
               <button
                 v-if="item.videoSrc"
                 type="button"
                 class="work__play"
-                :aria-label="`Play reel: ${item.title}`"
+                :aria-label="`${work.playLabel} ${item.title}`"
                 @click="openReel(item, $event)"
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -61,19 +59,19 @@ function closeReel() {
             </div>
             <figcaption class="work__caption">
               <span class="work__name">{{ item.title }}</span>
-              <span class="work__num" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span class="work__number" aria-hidden="true">{{ formatIndex(index) }}</span>
             </figcaption>
           </figure>
         </li>
       </ul>
 
       <p v-if="work.isPreview" class="work__notice">
-        Concept imagery while our portfolio is being curated. Real reels are on
-        <a :href="instagram.url" target="_blank" rel="noopener noreferrer">Instagram</a>.
+        {{ work.previewNotice }}
+        <ExternalLink :href="site.instagram.url">{{ work.previewLink }}</ExternalLink>.
       </p>
     </div>
 
-    <ReelModal v-if="hasVideos && activeItem" :item="activeItem" @close="closeReel" />
+    <ReelModal v-if="activeItem" :item="activeItem" @close="closeReel" />
   </section>
 </template>
 
@@ -140,7 +138,7 @@ function closeReel() {
   color: var(--color-burgundy);
 }
 
-.work__num {
+.work__number {
   font-size: 0.78rem;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
@@ -161,7 +159,9 @@ function closeReel() {
   background: var(--color-ivory);
   color: var(--color-burgundy);
   cursor: pointer;
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 
 .work__play:hover {

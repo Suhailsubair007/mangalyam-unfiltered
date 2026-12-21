@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { site } from '~/data/site'
-
-const { about } = site
+import { about } from '~/data/sections'
 </script>
 
 <template>
@@ -20,10 +18,10 @@ const { about } = site
       </div>
 
       <div class="about__copy">
-        <p class="section-label"><span class="section-label__num">02</span>About us</p>
+        <SectionLabel number="02">{{ about.label }}</SectionLabel>
         <h2 id="about-title" class="heading about__title">{{ about.title }}</h2>
         <p class="about__body">{{ about.body }}</p>
-        <a href="#book" aria-haspopup="dialog" class="text-link about__link">Book your date</a>
+        <BookingLink class="text-link about__link" />
       </div>
     </div>
   </section>

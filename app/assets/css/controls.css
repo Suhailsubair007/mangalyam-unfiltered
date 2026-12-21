@@ -1,0 +1,84 @@
+/* Buttons, links and form messages. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.btn__arrow {
+  transition: transform var(--dur) var(--ease);
+}
+
+.btn:hover .btn__arrow {
+  transform: translateX(4px);
+}
+
+.btn--primary {
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
+}
+
+.btn--primary:hover {
+  background: var(--color-burgundy-dark);
+}
+
+.btn--outline {
+  border-color: var(--color-burgundy);
+  color: var(--color-burgundy);
+  background: transparent;
+}
+
+.btn--outline:hover {
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-burgundy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-underline-offset var(--dur) var(--ease);
+}
+
+.text-link:hover {
+  text-underline-offset: 9px;
+}
+
+.form-note,
+.form-error {
+  font-size: 0.88rem;
+}
+
+.form-note {
+  color: var(--color-text-muted);
+}
+
+.form-error {
+  line-height: 1.4;
+  color: var(--color-error);
+}
+
+.form-error a {
+  color: inherit;
+}

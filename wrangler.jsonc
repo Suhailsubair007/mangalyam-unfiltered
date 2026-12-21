@@ -3,5 +3,5 @@
   // Build first with `npm run build`, then run `npx wrangler deploy`.
   // The build adds the Worker entry and assets folder to this config by itself.
   "name": "mangalyam-unfiltered",
-  "compatibility_date": "2026-12-01"
+  "compatibility_date": "2026-12-01",
 }

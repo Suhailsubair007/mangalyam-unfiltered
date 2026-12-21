@@ -1,20 +1,18 @@
 <script setup lang="ts">
-import { site } from '~/data/site'
-
-// Rendered only when real, client-approved quotes are added to site.testimonials.
-const { testimonials } = site
+import { testimonials } from '~/data/sections'
 </script>
 
 <template>
   <section class="testimonials section" aria-labelledby="testimonials-title">
     <div class="container">
-      <h2 id="testimonials-title" class="heading">Kind words</h2>
+      <h2 id="testimonials-title" class="heading">{{ testimonials.title }}</h2>
       <ul class="testimonials__list">
-        <li v-for="t in testimonials" :key="t.name">
+        <li v-for="testimonial in testimonials.items" :key="testimonial.name">
           <figure>
-            <blockquote class="testimonials__quote">“{{ t.quote }}”</blockquote>
+            <blockquote class="testimonials__quote">“{{ testimonial.quote }}”</blockquote>
             <figcaption class="testimonials__cite">
-              {{ t.name }}<span v-if="t.context"> · {{ t.context }}</span>
+              {{ testimonial.name }}
+              <span v-if="testimonial.context"> · {{ testimonial.context }}</span>
             </figcaption>
           </figure>
         </li>

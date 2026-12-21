@@ -1,0 +1,43 @@
+/* Design tokens: colours, fonts, spacing and motion. */
+
+:root {
+  --color-ivory: #f9f5ee;
+  --color-ivory-deep: #f3ece1;
+  --color-burgundy: #791923;
+  --color-burgundy-dark: #591019;
+  --color-gold: #c8a566;
+  --color-gold-text: #8a6a2f; /* gold darkened for AA text contrast on ivory */
+  --color-text: #292321;
+  --color-text-muted: #655b55;
+  --color-border: #e6dbce;
+  --color-error: #a3172a;
+
+  --color-field: #fffdf9;
+  --color-field-border: #b9a798;
+  --color-field-placeholder: #85786f;
+  --color-booked: #eadbd3;
+  --color-booked-text: #7a5a55;
+
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+
+  --container: 1360px;
+  --gutter: clamp(20px, 4.5vw, 64px);
+  --section-y: clamp(64px, 8vw, 104px);
+  --header-h: 72px;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur: 260ms;
+
+  --focus-ring: 0 0 0 2px var(--color-ivory), 0 0 0 4px var(--color-burgundy);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 80px;
+  }
+}

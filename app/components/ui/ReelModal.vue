@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { WorkItem } from '~/data/site'
+import { work } from '~/data/sections'
+import type { WorkItem } from '~/types/content'
 
 /**
  * Plays a verified reel in a native <dialog>.
- * Only rendered when a work item has a `videoSrc` configured in data/site.ts.
+ * Only rendered when a work item has a `videoSrc` configured in data/sections.ts.
  */
-const props = defineProps<{ item: WorkItem }>()
+defineProps<{ item: WorkItem }>()
 const emit = defineEmits<{ close: [] }>()
 
 const dialogRef = ref<HTMLDialogElement | null>(null)
@@ -21,8 +22,8 @@ onBeforeUnmount(() => {
   document.documentElement.style.overflow = ''
 })
 
-function onBackdropClick(e: MouseEvent) {
-  if (e.target === dialogRef.value) emit('close')
+function onBackdropClick(event: MouseEvent) {
+  if (event.target === dialogRef.value) emit('close')
 }
 </script>
 
@@ -30,7 +31,7 @@ function onBackdropClick(e: MouseEvent) {
   <dialog
     ref="dialogRef"
     class="reel"
-    :aria-label="props.item.title"
+    :aria-label="item.title"
     @cancel.prevent="emit('close')"
     @click="onBackdropClick"
   >
@@ -38,14 +39,14 @@ function onBackdropClick(e: MouseEvent) {
       <video
         ref="videoRef"
         class="reel__video"
-        :src="props.item.videoSrc"
-        :poster="props.item.videoPoster ?? props.item.image"
+        :src="item.videoSrc"
+        :poster="item.videoPoster ?? item.image"
         controls
         playsinline
         preload="metadata"
       />
       <button type="button" class="reel__close" @click="emit('close')">
-        <span class="visually-hidden">Close video</span>
+        <span class="visually-hidden">{{ work.closeLabel }}</span>
         <span aria-hidden="true">×</span>
       </button>
     </div>

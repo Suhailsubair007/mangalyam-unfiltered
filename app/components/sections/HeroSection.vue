@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { site } from '~/data/site'
+import { hero } from '~/data/sections'
 
-const { hero } = site
+const [firstLine, secondLine] = hero.titleLines
 </script>
 
 <template>
@@ -9,24 +9,19 @@ const { hero } = site
     <div class="hero__copy">
       <p class="eyebrow">{{ hero.eyebrow }}</p>
       <h1 id="hero-title" class="hero__title display">
-        The moments <span class="hero__nowrap">in between.</span>
+        {{ firstLine }} <span class="hero__nowrap">{{ secondLine }}</span>
       </h1>
       <p class="hero__body">{{ hero.body }}</p>
       <div class="hero__actions">
-        <a href="#book" aria-haspopup="dialog" class="btn btn--primary">
-          Book your date
-          <span class="btn__arrow" aria-hidden="true">→</span>
-        </a>
-        <a href="#work" class="text-link">See our work</a>
+        <BookingLink class="btn btn--primary" arrow />
+        <a href="#work" class="text-link">{{ hero.workLink }}</a>
       </div>
-      <ul class="hero__points" aria-label="What you get">
-        <li>Candid moments</li>
-        <li>Instant reels</li>
-        <li>Kerala weddings</li>
+      <ul class="hero__points" :aria-label="hero.pointsLabel">
+        <li v-for="point in hero.points" :key="point">{{ point }}</li>
       </ul>
     </div>
 
-    <div class="hero__media" :style="placeholderStyle(hero.image, '60% 38%')">
+    <div class="hero__media" :style="placeholderStyle(hero.image, hero.focus)">
       <NuxtPicture
         :src="hero.image"
         :alt="hero.imageAlt"
@@ -36,7 +31,6 @@ const { hero } = site
         loading="eager"
         fetchpriority="high"
         :preload="{ fetchPriority: 'high' }"
-        :img-attrs="{ class: 'hero__img' }"
       />
     </div>
   </section>
@@ -132,18 +126,8 @@ const { hero } = site
   width: 62%;
   background: var(--color-ivory);
   /* Soft fade of the photo's left edge into the page background. */
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    rgb(0 0 0 / 0.5) 9%,
-    #000 20%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    rgb(0 0 0 / 0.5) 9%,
-    #000 20%
-  );
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.5) 9%, #000 20%);
+  mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.5) 9%, #000 20%);
 }
 
 .hero__media :deep(picture),
@@ -165,14 +149,13 @@ const { hero } = site
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(
-      to bottom,
-      rgb(249 245 238 / 0.94) 0%,
-      rgb(249 245 238 / 0.82) calc(var(--header-h) * 0.55),
-      rgb(249 245 238 / 0.35) calc(var(--header-h) * 0.9),
-      transparent calc(var(--header-h) * 1.15)
-    );
+  background: linear-gradient(
+    to bottom,
+    rgb(249 245 238 / 0.94) 0%,
+    rgb(249 245 238 / 0.82) calc(var(--header-h) * 0.55),
+    rgb(249 245 238 / 0.35) calc(var(--header-h) * 0.9),
+    transparent calc(var(--header-h) * 1.15)
+  );
 }
 
 /* ---------- Phones & tablets: text on top, photo fills the rest of the screen ---------- */

@@ -1,7 +1,7 @@
 // Generates tiny blurred placeholders (~300 bytes each) for every photo in public/images,
 // written to app/data/lqip.json. They are inlined in the page so each photo area shows a
 // soft preview of itself instantly instead of an empty box. Runs automatically before
-// dev / build / generate; re-run `npm run lqip` after swapping images.
+// dev / build; re-run `npm run lqip` after swapping images.
 import { readdir, writeFile, mkdir } from 'node:fs/promises'
 import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,7 +15,9 @@ const out = join(root, 'app', 'data', 'lqip.json')
 const skip = new Set(['brand-logo.png', 'footer-ornament.png', 'og-image.jpg'])
 
 const files = (await readdir(imagesDir))
-  .filter((f) => ['.png', '.jpg', '.jpeg', '.webp'].includes(extname(f).toLowerCase()) && !skip.has(f))
+  .filter(
+    (f) => ['.png', '.jpg', '.jpeg', '.webp'].includes(extname(f).toLowerCase()) && !skip.has(f),
+  )
   .sort()
 
 const result = {}

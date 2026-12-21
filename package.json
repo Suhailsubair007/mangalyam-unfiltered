@@ -7,6 +7,11 @@
     "build": "nuxt build",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:types": "supabase gen types typescript --local --schema public > server/types/database.types.ts && prettier --write server/types/database.types.ts",
     "postinstall": "nuxt prepare",
     "lqip": "node scripts/lqip.mjs",
     "predev": "node scripts/lqip.mjs",
@@ -21,6 +26,9 @@
     "reka-ui": "^2.12.0"
   },
   "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "sharp": "^0.35.6",
     "supabase": "^3.7.0",
     "typescript": "^6.0.3",

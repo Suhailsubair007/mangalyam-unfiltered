@@ -1,96 +1,105 @@
 <script setup lang="ts">
-import { site } from '~/data/site'
+import { header } from '~/data/layout'
 
-const open = ref(false)
-const scrolled = ref(false)
+const isOpen = ref(false)
+const isScrolled = ref(false)
 const toggleRef = ref<HTMLButtonElement | null>(null)
 const menuRef = ref<HTMLElement | null>(null)
 
 function openMenu() {
-  open.value = true
+  isOpen.value = true
   nextTick(() => menuRef.value?.querySelector<HTMLElement>('a')?.focus())
 }
 
 function closeMenu(returnFocus = true) {
-  if (!open.value) return
-  open.value = false
+  if (!isOpen.value) return
+  isOpen.value = false
   if (returnFocus) nextTick(() => toggleRef.value?.focus())
 }
 
-function toggle() {
-  if (open.value) closeMenu()
+function toggleMenu() {
+  if (isOpen.value) closeMenu()
   else openMenu()
 }
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && open.value) closeMenu()
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closeMenu()
 }
 
 // Close the mobile menu if the viewport grows to the desktop layout.
-let mq: MediaQueryList | null = null
-function onMqChange(e: MediaQueryListEvent) {
-  if (e.matches) closeMenu(false)
+let desktopQuery: MediaQueryList | undefined
+function onDesktopChange(event: MediaQueryListEvent) {
+  if (event.matches) closeMenu(false)
 }
 
 function onScroll() {
-  scrolled.value = window.scrollY > 24
+  isScrolled.value = window.scrollY > 24
 }
 
 onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   document.addEventListener('keydown', onKeydown)
-  mq = window.matchMedia('(min-width: 860px)')
-  mq.addEventListener('change', onMqChange)
+  desktopQuery = window.matchMedia('(min-width: 860px)')
+  desktopQuery.addEventListener('change', onDesktopChange)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   document.removeEventListener('keydown', onKeydown)
-  mq?.removeEventListener('change', onMqChange)
+  desktopQuery?.removeEventListener('change', onDesktopChange)
 })
 </script>
 
 <template>
-  <header class="header" :class="{ 'header--open': open, 'header--scrolled': scrolled }">
+  <header class="header" :class="{ 'header--open': isOpen, 'header--scrolled': isScrolled }">
     <div class="header__inner container">
-      <a href="#home" class="header__brand" :aria-label="`${site.name} — home`" @click="closeMenu(false)">
+      <a
+        href="#home"
+        class="header__brand"
+        :aria-label="header.homeLabel"
+        @click="closeMenu(false)"
+      >
         <BrandMark />
       </a>
 
-      <nav class="header__nav" aria-label="Primary">
+      <nav class="header__nav" :aria-label="header.navigationLabel">
         <ul>
-          <li v-for="link in site.nav" :key="link.href">
+          <li v-for="link in header.navigation" :key="link.href">
             <a :href="link.href" class="header__link">{{ link.label }}</a>
           </li>
         </ul>
       </nav>
 
-      <a href="#book" aria-haspopup="dialog" class="btn btn--outline header__cta">Book Your Date</a>
+      <BookingLink class="btn btn--outline header__cta" :label="header.bookingLabel" />
 
       <button
         ref="toggleRef"
         type="button"
         class="header__toggle"
-        :aria-expanded="open"
+        :aria-expanded="isOpen"
         aria-controls="mobile-menu"
-        @click="toggle"
+        @click="toggleMenu"
       >
-        <span class="visually-hidden">{{ open ? 'Close menu' : 'Open menu' }}</span>
+        <span class="visually-hidden">{{ isOpen ? header.closeMenu : header.openMenu }}</span>
         <span class="header__toggle-bars" aria-hidden="true" />
       </button>
     </div>
 
-    <div id="mobile-menu" ref="menuRef" class="header__mobile" :hidden="!open">
-      <nav aria-label="Mobile" class="container">
+    <div id="mobile-menu" ref="menuRef" class="header__mobile" :hidden="!isOpen">
+      <nav :aria-label="header.mobileNavigationLabel" class="container">
         <ul>
-          <li v-for="link in site.nav" :key="link.href">
-            <a :href="link.href" class="header__mobile-link" @click="closeMenu(false)">{{ link.label }}</a>
+          <li v-for="link in header.navigation" :key="link.href">
+            <a :href="link.href" class="header__mobile-link" @click="closeMenu(false)">{{
+              link.label
+            }}</a>
           </li>
         </ul>
-        <a href="#book" aria-haspopup="dialog" class="btn btn--primary header__mobile-cta" @click="closeMenu()">
-          Book Your Date
-        </a>
+        <BookingLink
+          class="btn btn--primary header__mobile-cta"
+          :label="header.bookingLabel"
+          @click="closeMenu()"
+        />
       </nav>
     </div>
   </header>

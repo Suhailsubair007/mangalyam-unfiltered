@@ -1,0 +1,8 @@
+.nuxt
+.output
+.wrangler
+dist
+docs
+package-lock.json
+app/data/lqip.json
+supabase

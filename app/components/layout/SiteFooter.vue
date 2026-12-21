@@ -1,55 +1,53 @@
 <script setup lang="ts">
+import { footer } from '~/data/layout'
 import { site } from '~/data/site'
 
+// The page is prerendered, so refresh the year in case the last build was in an earlier one.
 const year = ref(new Date().getFullYear())
 onMounted(() => (year.value = new Date().getFullYear()))
-
-// The "Book your date" call to action already sits above the link bar.
-const links = site.footerNav.filter((link) => link.href !== '#book')
 </script>
 
 <template>
   <footer id="site-footer" class="footer">
     <div class="footer__stage">
-    <!-- Line-art centrepiece. Its vine tips run out to the screen edges as fading rules. -->
-    <div class="footer__ornament" aria-hidden="true">
-      <span class="footer__rule footer__rule--left" />
-      <NuxtPicture
-        src="/images/footer-ornament.png"
-        alt=""
-        width="2172"
-        height="380"
-        sizes="100vw md:100vw"
-        loading="lazy"
-      />
-      <span class="footer__rule footer__rule--right" />
-    </div>
-
-    <div class="footer__lead container">
-      <h2 class="footer__title">{{ site.tagline }}</h2>
-      <div class="footer__actions">
-        <a href="#book" aria-haspopup="dialog" class="btn btn--primary">
-          Book your date
-          <span class="btn__arrow" aria-hidden="true">→</span>
-        </a>
-        <a :href="site.instagram.url" class="btn btn--outline" target="_blank" rel="noopener noreferrer">
-          <InstagramIcon :size="18" />
-          <span><span class="footer__long">Follow on </span>Instagram</span>
-          <span class="visually-hidden">(opens in a new tab)</span>
-        </a>
+      <!-- Line-art centrepiece. Its vine tips run out to the screen edges as fading rules. -->
+      <div class="footer__ornament" aria-hidden="true">
+        <span class="footer__rule footer__rule--left" />
+        <NuxtPicture
+          :src="footer.ornament"
+          alt=""
+          width="2172"
+          height="380"
+          sizes="100vw md:100vw"
+          loading="lazy"
+        />
+        <span class="footer__rule footer__rule--right" />
       </div>
-    </div>
+
+      <div class="footer__lead container">
+        <h2 class="footer__title">{{ site.tagline }}</h2>
+        <div class="footer__actions">
+          <BookingLink class="btn btn--primary" arrow />
+          <ExternalLink :href="site.instagram.url" class="btn btn--outline">
+            <InstagramIcon />
+            <span>
+              <span class="footer__long">{{ footer.followPrefix }}&nbsp;</span
+              >{{ footer.instagram }}
+            </span>
+          </ExternalLink>
+        </div>
+      </div>
     </div>
 
     <div class="container">
       <div class="footer__bar">
-        <a href="#home" class="footer__brand" :aria-label="`${site.name} — back to top`">
+        <a href="#home" class="footer__brand" :aria-label="footer.homeLabel">
           <BrandMark :size="40" />
         </a>
 
-        <nav class="footer__nav" aria-label="Footer">
+        <nav class="footer__nav" :aria-label="footer.navigationLabel">
           <ul>
-            <li v-for="link in links" :key="link.href">
+            <li v-for="link in footer.navigation" :key="link.href">
               <a :href="link.href">{{ link.label }}</a>
             </li>
           </ul>
@@ -60,18 +58,17 @@ const links = site.footerNav.filter((link) => link.href !== '#book')
             <a :href="`mailto:${site.email}`">{{ site.email }}</a>
           </li>
           <li>
-            <a :href="site.instagram.url" class="footer__social" target="_blank" rel="noopener noreferrer">
-              <InstagramIcon :size="18" />
+            <ExternalLink :href="site.instagram.url" class="footer__social">
+              <InstagramIcon />
               {{ site.instagram.handle }}
-              <span class="visually-hidden">(opens in a new tab)</span>
-            </a>
+            </ExternalLink>
           </li>
         </ul>
       </div>
 
       <div class="footer__base">
         <p>© {{ year }} {{ site.name }}</p>
-        <a href="#home">Back to top ↑</a>
+        <a href="#home">{{ footer.backToTop }}</a>
       </div>
     </div>
   </footer>

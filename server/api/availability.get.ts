@@ -7,5 +7,5 @@ export default defineEventHandler(async (event) => {
     console.error('booked_dates failed:', error.code, error.message)
     throw createError({ statusCode: 502, statusMessage: 'Could not load booked dates' })
   }
-  return { bookedDates: (data ?? []) as string[] }
+  return { bookedDates: data }
 })
