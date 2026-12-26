@@ -11,7 +11,6 @@ const filterNames = Object.keys(copy.filters) as AdminFilter[]
 const filter = ref<AdminFilter>('pending')
 const search = ref('')
 const isAdding = ref(false)
-const signOutFailed = ref(false)
 
 /** On small screens the tabs scroll sideways, so bring the chosen one fully into view. */
 function selectFilter(name: AdminFilter, event: MouseEvent) {
@@ -69,15 +68,6 @@ async function onAdd(input: BookingInput) {
   showNotice(copy.notices.added)
 }
 
-async function onSignOut() {
-  signOutFailed.value = false
-  try {
-    await signOut()
-  } catch {
-    signOutFailed.value = true
-  }
-}
-
 // Pick up new requests when returning to this tab.
 function refreshWhenVisible() {
   if (document.visibilityState === 'visible') refresh()
@@ -94,7 +84,7 @@ onBeforeUnmount(() => {
     <header class="admin__header">
       <div class="admin__inner admin__bar">
         <a href="/" class="admin__brand"><BrandMark :size="40" /></a>
-        <button type="button" class="admin__sign-out" @click="onSignOut">{{ copy.signOut }}</button>
+        <AdminSignOut :sign-out="signOut" />
       </div>
     </header>
 
@@ -117,7 +107,6 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <p v-if="signOutFailed" class="form-error" role="alert">{{ copy.signOutFailed }}</p>
       <p v-if="hasFailed" class="form-error" role="alert">{{ copy.loadFailed }}</p>
 
       <div class="admin__tools">
@@ -199,24 +188,6 @@ onBeforeUnmount(() => {
 
 .admin__brand {
   text-decoration: none;
-}
-
-.admin__sign-out {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  font-size: 0.94rem;
-  font-weight: 500;
-  color: var(--color-burgundy);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 160ms var(--ease);
-}
-
-.admin__sign-out:hover {
-  background: var(--color-ivory-deep);
 }
 
 /* ---------- Page ---------- */

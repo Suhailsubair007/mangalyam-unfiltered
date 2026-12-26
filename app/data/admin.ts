@@ -9,9 +9,16 @@ export const adminCopy = {
   loading: 'Loading bookings…',
   refresh: 'Refresh',
   add: 'Add booking',
-  signOut: 'Sign out',
-  signOutFailed: 'We couldn’t sign you out. Please try again.',
   loadFailed: 'We couldn’t load the bookings. Please try again.',
+
+  signOut: {
+    button: 'Sign out',
+    heading: 'Sign out?',
+    text: 'You’ll need your email and password to sign in again.',
+    cancel: 'Stay signed in',
+    sending: 'Signing out…',
+    failed: 'We couldn’t sign you out. Please try again.',
+  },
 
   login: {
     heading: 'Admin sign in',
