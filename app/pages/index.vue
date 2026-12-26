@@ -3,6 +3,8 @@ import { bookingCopy } from '~/data/booking'
 import { skipLinkLabel } from '~/data/layout'
 import { testimonials } from '~/data/sections'
 
+useSiteSeo()
+
 const { isOpen, hasOpened } = useBookingModal()
 
 // Requested here, not in the modal, so the build prerenders this image size.

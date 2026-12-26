@@ -37,6 +37,22 @@ export default defineNuxtConfig({
     },
   },
 
+  routeRules: {
+    // The admin page is an empty shell until someone signs in. Keep it out of search
+    // results, caches and other sites' frames.
+    '/admin': {
+      ssr: false,
+      // A static copy would be served at /admin/, where these headers don't apply.
+      prerender: false,
+      headers: {
+        'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'no-referrer',
+      },
+    },
+  },
+
   // Self-hosts the Google fonts at build time (no runtime request to Google).
   fonts: {
     families: [
@@ -91,7 +107,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    // The page is prerendered; only /api/* runs on the server (a Cloudflare Worker).
+    // The page is prerendered; only /admin and /api/* run on the server (a Cloudflare Worker).
     preset: 'cloudflare_module',
     cloudflare: { deployConfig: true, nodeCompat: true },
     prerender: {

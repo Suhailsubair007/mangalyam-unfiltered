@@ -3,16 +3,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           created_at: string
           email: string | null
           event_dates: string[]
           id: string
-          location: string
+          location: string | null
           message: string | null
           name: string
           phone: string | null
+          source: string
           status: string
         }
         ComputedFields: never
@@ -21,10 +38,11 @@ export type Database = {
           email?: string | null
           event_dates: string[]
           id?: string
-          location: string
+          location?: string | null
           message?: string | null
           name: string
           phone?: string | null
+          source?: string
           status?: string
         }
         Update: {
@@ -32,10 +50,11 @@ export type Database = {
           email?: string | null
           event_dates?: string[]
           id?: string
-          location?: string
+          location?: string | null
           message?: string | null
           name?: string
           phone?: string | null
+          source?: string
           status?: string
         }
         Relationships: []

@@ -1,5 +1,7 @@
 /** Booking rules shared by the form (instant feedback) and the server (enforcement). */
 
+export const BOOKING_STATUSES = ['pending', 'confirmed', 'declined', 'cancelled'] as const
+
 /** Same limits as the checks in supabase/schemas/bookings.sql. */
 export const BOOKING_LIMITS = {
   name: 120,
@@ -33,8 +35,11 @@ function validateDates(dates: string[]): string | undefined {
   if (dates.length > BOOKING_LIMITS.dates) return messages.datesTooMany
 }
 
-/** Returns a message for each invalid field, or an empty object when everything is valid. */
-export function validateBooking(input: BookingInput): BookingErrors {
+/**
+ * Returns a message for each invalid field, or an empty object when everything is valid.
+ * Bookings added by an admin only need a name and dates.
+ */
+export function validateBooking(input: BookingInput, { addedByAdmin = false } = {}): BookingErrors {
   const errors: BookingErrors = {}
   const name = input.name.trim()
   const email = input.email.trim()
@@ -44,7 +49,7 @@ export function validateBooking(input: BookingInput): BookingErrors {
   if (!name) errors.name = messages.nameRequired
   else if (name.length > BOOKING_LIMITS.name) errors.name = messages.nameTooLong
 
-  if (!email && !phone) errors.contact = messages.contactRequired
+  if (!email && !phone && !addedByAdmin) errors.contact = messages.contactRequired
   if (email && (!EMAIL_PATTERN.test(email) || email.length > BOOKING_LIMITS.email)) {
     errors.email = messages.emailInvalid
   }
@@ -53,8 +58,8 @@ export function validateBooking(input: BookingInput): BookingErrors {
   const datesError = validateDates(input.dates)
   if (datesError) errors.dates = datesError
 
-  if (!location) errors.location = messages.locationRequired
-  else if (location.length > BOOKING_LIMITS.location) errors.location = messages.locationTooLong
+  if (!location && !addedByAdmin) errors.location = messages.locationRequired
+  if (location.length > BOOKING_LIMITS.location) errors.location = messages.locationTooLong
 
   if (input.message.trim().length > BOOKING_LIMITS.message) errors.message = messages.messageTooLong
 

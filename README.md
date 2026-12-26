@@ -21,8 +21,27 @@ Set `NUXT_PUBLIC_SITE_URL=https://mangalyamunfiltered.com` at build time **only 
 
 Any "Book your date" link (`#book`) opens the booking window. Visitors pick one or more dates (up to 10) on the calendar and send a request. It is saved in the Supabase `bookings` table as `pending`.
 
-- **Confirm a booking:** in the Supabase dashboard, open Table Editor → `bookings` and change `status` to `confirmed`. All its dates then show as booked. Two confirmed bookings can never share a date.
-- **Free the dates:** change `status` to `cancelled` or `declined`.
+Manage bookings at `/admin`:
+
+- **Approve** a request to confirm it. All its dates then show as booked. Two confirmed bookings can never share a date.
+- **Decline** a request, or **cancel** a confirmed booking, to keep its dates free.
+- **Add booking** marks dates as booked by hand, for phone bookings or days off. Only a name and dates are needed.
+
+### Admin logins
+
+Admins sign in with a Supabase account that is also listed in the `admins` table. An account alone gives no access.
+
+1. In the Supabase dashboard, open Authentication → Users → Add user, and set an email and a strong password.
+2. In the SQL Editor, run this with that email:
+
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'you@example.com';
+   ```
+
+To remove an admin, delete their row from `admins`. It takes effect immediately.
+
+### Setup
 
 Copy `.env.example` to `.env` and fill in the Supabase values. The live site needs `NUXT_SUPABASE_URL` and `NUXT_SUPABASE_PUBLISHABLE_KEY` as Cloudflare Worker variables too.
 
@@ -30,6 +49,8 @@ Copy `.env.example` to `.env` and fill in the Supabase values. The live site nee
 | --------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Table, access rules, database functions                               | `supabase/schemas/bookings.sql`                                 |
 | API routes                                                            | `server/api/availability.get.ts`, `server/api/bookings.post.ts` |
+| Admin page                                                            | `app/pages/admin.vue`, `app/components/admin/`                  |
+| Admin login and API routes                                            | `server/utils/adminSession.ts`, `server/api/admin/`             |
 | Validation shared by form and server                                  | `shared/utils/booking.ts`                                       |
 | Booking window and calendar (built on [Reka UI](https://reka-ui.com)) | `app/components/booking/`, `app/composables/useBooking.ts`      |
 
@@ -41,6 +62,7 @@ To change the database, edit the schema file and run `npx supabase db schema dec
   - `site.ts` brand, contact details, SEO
   - `layout.ts` navigation, header and footer
   - `sections.ts` landing page sections, portfolio, services, testimonials
+  - `admin.ts` admin page
   - `booking.ts` booking window (validation messages are in `shared/utils/booking.ts`)
 - Colours, fonts, spacing: `app/assets/css/tokens.css`
 
@@ -50,6 +72,7 @@ To change the database, edit the schema file and run `npx supabase db schema dec
 app/
   assets/css/     global styles: tokens, base, layout, typography, controls
   components/
+    admin/        admin login, booking list and add form
     booking/      booking window, one component per step
     layout/       header and footer
     sections/     landing page sections
