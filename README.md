@@ -27,6 +27,10 @@ Manage bookings at `/admin`:
 - **Decline** a request, or **cancel** a confirmed booking, to keep its dates free.
 - **Add booking** marks dates as booked by hand, for phone bookings or days off. Only a name and dates are needed.
 
+### Email alerts
+
+Each new request can be emailed to you through [Resend](https://resend.com). Set `NUXT_RESEND_API_KEY` and `NUXT_BOOKING_ALERT_EMAIL` as Cloudflare Worker secrets to turn it on. Without a verified domain, Resend only delivers to the email address of the Resend account. If an email fails, the booking is still saved and the error is in the Worker logs.
+
 ### Admin logins
 
 Admins sign in with a Supabase account that is also listed in the `admins` table. An account alone gives no access.
@@ -49,6 +53,7 @@ Copy `.env.example` to `.env` and fill in the Supabase values. The live site nee
 | --------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Table, access rules, database functions                               | `supabase/schemas/bookings.sql`                                 |
 | API routes                                                            | `server/api/availability.get.ts`, `server/api/bookings.post.ts` |
+| Email alert                                                           | `server/utils/bookingAlert.ts`                                  |
 | Admin page                                                            | `app/pages/admin.vue`, `app/components/admin/`                  |
 | Admin login and API routes                                            | `server/utils/adminSession.ts`, `server/api/admin/`             |
 | Validation shared by form and server                                  | `shared/utils/booking.ts`                                       |

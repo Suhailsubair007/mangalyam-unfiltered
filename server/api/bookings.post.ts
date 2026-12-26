@@ -30,6 +30,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 502, statusMessage: 'Could not save the booking' })
   }
 
+  // Runs after the reply, so the visitor never waits for the email.
+  event.waitUntil(sendBookingAlert(event, booking))
+
   setResponseStatus(event, 201)
   return { ok: true }
 })

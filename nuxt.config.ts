@@ -14,6 +14,9 @@ export default defineNuxtConfig({
     // Server only. Set with NUXT_SUPABASE_URL and NUXT_SUPABASE_PUBLISHABLE_KEY.
     supabaseUrl: '',
     supabasePublishableKey: '',
+    // Email alerts for new requests, sent with Resend. Off until both are set.
+    resendApiKey: '',
+    bookingAlertEmail: '',
     public: {
       // Leave empty until the production domain is confirmed.
       // Set NUXT_PUBLIC_SITE_URL=https://mangalyamunfiltered.com at build time.
