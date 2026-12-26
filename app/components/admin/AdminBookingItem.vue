@@ -11,7 +11,8 @@ const props = defineProps<{
   setStatus: (id: string, status: BookingStatus) => Promise<void>
 }>()
 
-const isSaving = ref(false)
+const savingStatus = ref<BookingStatus>()
+const isSaving = computed(() => !!savingStatus.value)
 const isConfirmingCancel = ref(false)
 const error = ref('')
 
@@ -25,9 +26,20 @@ const createdOn = computed(() => {
   return props.booking.source === 'admin' ? copy.added(date) : copy.received(date)
 })
 
+/** The first date as a small calendar tile. */
+const tile = computed(() => {
+  const [first = '', ...others] = props.booking.event_dates
+  const date = new Date(`${first}T12:00:00`)
+  return {
+    month: date.toLocaleDateString('en-IN', { month: 'short' }),
+    day: date.getDate(),
+    more: others.length,
+  }
+})
+
 async function changeTo(status: BookingStatus) {
   if (isSaving.value) return
-  isSaving.value = true
+  savingStatus.value = status
   error.value = ''
   try {
     await props.setStatus(props.booking.id, status)
@@ -36,21 +48,27 @@ async function changeTo(status: BookingStatus) {
     const { statusCode } = failure as { statusCode?: number }
     error.value = statusCode === DATE_TAKEN_STATUS ? copy.dateTaken : copy.saveFailed
   } finally {
-    isSaving.value = false
+    savingStatus.value = undefined
   }
 }
 </script>
 
 <template>
   <li class="item" :aria-busy="isSaving">
+    <div class="item__tile" aria-hidden="true">
+      <span class="item__month">{{ tile.month }}</span>
+      <span class="item__day">{{ tile.day }}</span>
+      <span v-if="tile.more" class="item__more">+{{ tile.more }}</span>
+    </div>
+
     <div class="item__main">
-      <p class="item__dates">{{ formatDates(booking.event_dates) }}</p>
       <div class="item__title">
         <h2 class="item__name">{{ booking.name }}</h2>
         <span class="item__status" :class="`item__status--${booking.status}`">
           {{ statuses[booking.status] }}
         </span>
       </div>
+      <p class="item__dates">{{ formatDates(booking.event_dates) }}</p>
       <dl class="item__details">
         <div v-if="booking.location">
           <dt>{{ copy.location }}</dt>
@@ -83,6 +101,7 @@ async function changeTo(status: BookingStatus) {
       <div v-if="isConfirmingCancel" class="item__actions">
         <p class="item__question">{{ copy.cancelQuestion }}</p>
         <button type="button" class="btn btn--primary" @click="changeTo('cancelled')">
+          <AdminSpinner v-if="savingStatus === 'cancelled'" />
           {{ copy.cancelYes }}
         </button>
         <button type="button" class="btn btn--outline" @click="isConfirmingCancel = false">
@@ -97,9 +116,11 @@ async function changeTo(status: BookingStatus) {
             class="btn btn--primary"
             @click="changeTo('confirmed')"
           >
+            <AdminSpinner v-if="savingStatus === 'confirmed'" />
             {{ copy.approve }}
           </button>
           <button type="button" class="btn btn--outline" @click="changeTo('declined')">
+            <AdminSpinner v-if="savingStatus === 'declined'" />
             {{ copy.decline }}
           </button>
         </template>
@@ -112,6 +133,7 @@ async function changeTo(status: BookingStatus) {
           {{ copy.cancel }}
         </button>
         <button v-else type="button" class="btn btn--outline" @click="changeTo('pending')">
+          <AdminSpinner v-if="savingStatus === 'pending'" />
           {{ copy.reopen }}
         </button>
       </div>
@@ -122,44 +144,96 @@ async function changeTo(status: BookingStatus) {
 <style scoped>
 .item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
-  gap: 20px 32px;
-  padding-block: 24px;
-  border-bottom: 1px solid var(--color-border);
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+  gap: 16px 20px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-field);
 }
+
+/* ---------- Date tile ---------- */
+
+.item__tile {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: 60px;
+}
+
+.item__month,
+.item__day {
+  width: 100%;
+  text-align: center;
+}
+
+.item__month {
+  padding-block: 3px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-burgundy);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-ivory);
+}
+
+.item__day {
+  padding-block: 7px;
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.item__more {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Details ---------- */
 
 .item__main {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  align-content: start;
   overflow-wrap: anywhere;
-}
-
-.item__dates {
-  font-weight: 600;
 }
 
 .item__title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
+  gap: 4px 12px;
 }
 
 .item__name {
-  font-family: var(--font-serif);
-  font-size: 1.6rem;
+  font-family: var(--font-sans);
+  font-size: 1.12rem;
   font-weight: 600;
-  line-height: 1.2;
-  color: var(--color-burgundy);
+  line-height: 1.3;
 }
 
 .item__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 2px 10px;
   border-radius: 999px;
   background: var(--color-ivory-deep);
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--color-text-muted);
+}
+
+.item__status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
 }
 
 .item__status--pending {
@@ -175,8 +249,8 @@ async function changeTo(status: BookingStatus) {
 .item__details {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 28px;
-  margin: 0;
+  gap: 10px 28px;
+  margin: 8px 0 4px;
 }
 
 .item__details dt {
@@ -188,17 +262,30 @@ async function changeTo(status: BookingStatus) {
   margin: 0;
 }
 
+.item__details a {
+  text-decoration-color: var(--color-field-border);
+  text-underline-offset: 4px;
+}
+
+.item__details a:hover {
+  color: var(--color-burgundy);
+  text-decoration-color: currentcolor;
+}
+
 .item__message {
   flex-basis: 100%;
   max-width: 70ch;
   white-space: pre-line;
 }
 
+/* ---------- Actions ---------- */
+
 .item__side {
   display: grid;
   gap: 10px;
   align-content: start;
   justify-items: end;
+  max-width: 300px;
   text-align: right;
 }
 
@@ -206,12 +293,18 @@ async function changeTo(status: BookingStatus) {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
 }
 
 .item__actions .btn {
+  gap: 8px;
   min-height: 44px;
-  padding: 10px 20px;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+}
+
+.item[aria-busy='true'] .btn {
+  cursor: progress;
 }
 
 .item__question {
@@ -220,16 +313,20 @@ async function changeTo(status: BookingStatus) {
 
 @media (max-width: 759px) {
   .item {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
   }
 
   .item__side {
-    justify-items: start;
+    grid-column: 1 / -1;
+    justify-items: stretch;
+    max-width: none;
     text-align: left;
   }
 
-  .item__actions {
-    justify-content: flex-start;
+  .item__actions .btn {
+    flex: 1;
   }
 }
 </style>

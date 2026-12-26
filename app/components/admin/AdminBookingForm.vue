@@ -69,9 +69,9 @@ async function submit() {
             <span aria-hidden="true">×</span>
           </DialogClose>
         </div>
-        <DialogDescription class="form-note">{{ copy.intro }}</DialogDescription>
+        <DialogDescription class="form-note add__intro">{{ copy.intro }}</DialogDescription>
 
-        <form class="add__form" novalidate @submit.prevent="submit">
+        <form id="add-booking" class="add__form" novalidate @submit.prevent="submit">
           <div>
             <BookingCalendar v-model="form.dates" :booked-dates="bookedDates" :loading="false" />
             <p class="add__dates" :class="{ 'form-error': errors.dates }">
@@ -126,12 +126,22 @@ async function submit() {
               :label-note="copy.optional"
               :error="errors.message"
             />
-            <p v-if="failure" class="form-error" role="alert">{{ failure }}</p>
-            <button type="submit" class="btn btn--primary" :aria-disabled="isSending">
-              {{ isSending ? copy.sending : copy.submit }}
-            </button>
           </div>
         </form>
+
+        <div class="add__footer">
+          <p v-if="failure" class="form-error add__failure" role="alert">{{ failure }}</p>
+          <DialogClose class="btn btn--outline add__btn">{{ copy.cancel }}</DialogClose>
+          <button
+            type="submit"
+            form="add-booking"
+            class="btn btn--primary add__btn"
+            :aria-disabled="isSending"
+          >
+            <AdminSpinner v-if="isSending" />
+            {{ isSending ? copy.sending : copy.submit }}
+          </button>
+        </div>
       </DialogContent>
     </DialogPortal>
   </DialogRoot>
@@ -142,37 +152,73 @@ async function submit() {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgb(41 20 22 / 0.62);
+  background: rgb(41 20 22 / 0.5);
 }
 
 .add {
   position: fixed;
   inset: 0;
   z-index: 101;
+  display: flex;
+  flex-direction: column;
   width: min(880px, 100vw - 40px);
   height: fit-content;
   max-height: calc(100dvh - 40px);
   margin: auto;
-  padding: 24px 32px 32px;
-  overflow-y: auto;
+  overflow: hidden;
   border-radius: 14px;
   background: var(--color-ivory);
+  box-shadow: 0 40px 90px -30px rgb(41 10 14 / 0.6);
 }
 
 .add:focus {
   outline: none;
 }
 
+/* ---------- Opening and closing ---------- */
+
+.add-overlay[data-state='open'] {
+  animation: add-fade 200ms var(--ease);
+}
+
+.add-overlay[data-state='closed'] {
+  animation: add-fade 150ms var(--ease) reverse forwards;
+}
+
+.add[data-state='open'] {
+  animation: add-rise 280ms var(--ease);
+}
+
+.add[data-state='closed'] {
+  animation: add-rise 150ms var(--ease) reverse forwards;
+}
+
+@keyframes add-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes add-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------- Layout: only the form scrolls ---------- */
+
 .add__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 20px 20px 0 32px;
 }
 
 .add__title {
   font-family: var(--font-serif);
-  font-size: 2rem;
-  font-weight: 500;
+  font-size: 1.9rem;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--color-burgundy);
 }
@@ -187,17 +233,26 @@ async function submit() {
   font-size: 1.7rem;
   line-height: 1;
   cursor: pointer;
+  transition: background-color 160ms var(--ease);
 }
 
 .add__close:hover {
   background: var(--color-ivory-deep);
 }
 
+.add__intro {
+  padding: 0 32px 16px;
+}
+
 .add__form {
   display: grid;
+  flex: 1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 36px;
-  margin-top: 8px;
+  min-height: 0;
+  padding: 4px 32px 24px;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-border);
 }
 
 .add__dates {
@@ -209,7 +264,28 @@ async function submit() {
   display: grid;
   gap: 14px;
   align-content: start;
-  margin-top: 12px;
+  margin-top: 16px;
+}
+
+.add__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 32px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-field);
+}
+
+.add__failure {
+  flex: 1 1 240px;
+}
+
+.add__btn {
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
 }
 
 @media (max-width: 759px) {
@@ -217,12 +293,28 @@ async function submit() {
     width: 100%;
     height: 100dvh;
     max-height: none;
-    padding: 16px 20px 24px;
     border-radius: 0;
+  }
+
+  .add__top {
+    padding: 12px 10px 0 20px;
+  }
+
+  .add__intro {
+    padding: 0 20px 14px;
   }
 
   .add__form {
     grid-template-columns: minmax(0, 1fr);
+    padding: 4px 20px 24px;
+  }
+
+  .add__footer {
+    padding: 12px 20px;
+  }
+
+  .add__btn {
+    flex: 1;
   }
 }
 </style>

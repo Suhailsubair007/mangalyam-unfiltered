@@ -15,8 +15,13 @@ export const adminCopy = {
 
   login: {
     heading: 'Admin sign in',
+    intro: 'Manage your wedding bookings.',
     email: 'Email',
     password: 'Password',
+    show: 'Show',
+    hide: 'Hide',
+    showPassword: 'Show password',
+    back: 'Back to website',
     submit: 'Sign in',
     sending: 'Signing in…',
     wrong: 'Wrong email or password.',
@@ -51,6 +56,15 @@ export const adminCopy = {
     cancelled: 'Cancelled',
   } satisfies Record<BookingStatus, string>,
 
+  /** Shown briefly after a change. */
+  notices: {
+    confirmed: 'Booking approved. Its dates now show as booked.',
+    declined: 'Request declined.',
+    cancelled: 'Booking cancelled. Its dates are free again.',
+    pending: 'Moved back to review.',
+    added: 'Booking added. Its dates now show as booked.',
+  } satisfies Record<BookingStatus | 'added', string>,
+
   booking: {
     phone: 'Phone',
     email: 'Email',
@@ -74,6 +88,7 @@ export const adminCopy = {
     heading: 'Add a booking',
     intro: 'It’s confirmed straight away, and its dates show as booked on the website.',
     close: 'Close',
+    cancel: 'Cancel',
     noDates: 'Choose one or more dates',
     name: 'Name or reason',
     namePlaceholder: 'e.g. Anjali & Rahul, or Day off',
