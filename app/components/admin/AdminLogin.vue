@@ -11,6 +11,8 @@ const messagesByStatus: Record<number, string> = {
   429: copy.tooMany,
 }
 
+const photo = photoUrl('booking', 1080)
+
 const email = ref('')
 const password = ref('')
 const isPasswordShown = ref(false)
@@ -41,114 +43,137 @@ async function signIn() {
 
 <template>
   <main class="login">
-    <div class="login__card">
-      <NuxtImg
-        :src="site.logo"
-        alt=""
-        class="login__logo"
-        width="48"
-        height="48"
-        densities="x1 x2 x3"
-        format="webp"
-      />
-      <h1 class="login__heading">{{ copy.heading }}</h1>
-      <p class="login__intro">{{ copy.intro }}</p>
+    <div class="login__photo" :style="{ backgroundImage: `url('${photo}')` }">
+      <p class="login__tagline">{{ site.tagline }}</p>
+    </div>
 
-      <form ref="form" class="login__form" method="post" @submit.prevent="signIn">
-        <BookingField
-          v-model="email"
-          name="login-email"
-          type="email"
-          autocomplete="username"
-          required
-          autofocus
-          :label="copy.email"
-          :invalid="!!error"
-        />
-        <div class="login__password">
+    <div class="login__panel">
+      <a href="/" class="login__brand"><BrandMark :size="48" /></a>
+
+      <div class="login__content">
+        <h1 class="login__heading">{{ copy.heading }}</h1>
+        <p class="login__intro">{{ copy.intro }}</p>
+
+        <form ref="form" class="login__form" method="post" @submit.prevent="signIn">
           <BookingField
-            v-model="password"
-            name="login-password"
-            :type="isPasswordShown ? 'text' : 'password'"
-            autocomplete="current-password"
-            autocapitalize="off"
-            spellcheck="false"
+            v-model="email"
+            name="login-email"
+            type="email"
+            autocomplete="username"
             required
-            :label="copy.password"
+            autofocus
+            :label="copy.email"
             :invalid="!!error"
           />
-          <button
-            type="button"
-            class="login__toggle"
-            :aria-pressed="isPasswordShown"
-            :aria-label="copy.showPassword"
-            @click="isPasswordShown = !isPasswordShown"
-          >
-            {{ isPasswordShown ? copy.hide : copy.show }}
+          <div class="login__password">
+            <BookingField
+              v-model="password"
+              name="login-password"
+              :type="isPasswordShown ? 'text' : 'password'"
+              autocomplete="current-password"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+              :label="copy.password"
+              :invalid="!!error"
+            />
+            <button
+              type="button"
+              class="login__toggle"
+              :aria-pressed="isPasswordShown"
+              :aria-label="copy.showPassword"
+              @click="isPasswordShown = !isPasswordShown"
+            >
+              {{ isPasswordShown ? copy.hide : copy.show }}
+            </button>
+          </div>
+
+          <Transition name="error">
+            <p v-if="error" class="login__error" role="alert">{{ error }}</p>
+          </Transition>
+
+          <button type="submit" class="btn btn--primary login__submit" :aria-disabled="isSending">
+            <AdminSpinner v-if="isSending" />
+            {{ isSending ? copy.sending : copy.submit }}
           </button>
-        </div>
+        </form>
+      </div>
 
-        <Transition name="error">
-          <p v-if="error" class="login__error" role="alert">{{ error }}</p>
-        </Transition>
-
-        <button type="submit" class="btn btn--primary login__submit" :aria-disabled="isSending">
-          <AdminSpinner v-if="isSending" />
-          {{ isSending ? copy.sending : copy.submit }}
-        </button>
-      </form>
+      <a href="/" class="login__back">{{ copy.back }}</a>
     </div>
-    <a href="/" class="login__back">{{ copy.back }}</a>
   </main>
 </template>
 
 <style scoped>
+/* ---------- Full page: photo on one side, form on the other ---------- */
+
 .login {
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100dvh;
-  padding: 32px 20px;
-}
-
-.login__card {
-  width: min(420px, 100%);
-  padding: 40px;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
   background: var(--color-field);
-  box-shadow: 0 24px 60px -32px rgb(41 10 14 / 0.35);
-  text-align: center;
-  animation: login-rise 480ms var(--ease) backwards;
 }
 
-.login__logo {
-  width: 56px;
-  height: 56px;
-  margin-inline: auto;
-  border-radius: 50%;
+.login__photo {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(32px, 4vw, 56px);
+  background: var(--color-burgundy-dark) 50% 25% / cover no-repeat;
+}
+
+.login__photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(70 10 18 / 0.88), rgb(89 16 25 / 0) 55%);
+}
+
+.login__tagline {
+  position: relative;
+  max-width: 17ch;
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--color-ivory);
+}
+
+.login__panel {
+  display: flex;
+  flex-direction: column;
+  padding: 32px clamp(20px, 5vw, 72px);
+}
+
+.login__brand {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+.login__content {
+  width: min(400px, 100%);
+  margin: auto;
+  padding-block: 40px;
+  animation: login-rise 420ms var(--ease) backwards;
 }
 
 .login__heading {
-  margin-top: 18px;
   font-family: var(--font-serif);
-  font-size: 2.1rem;
+  font-size: 2.6rem;
   font-weight: 600;
   line-height: 1.1;
   color: var(--color-burgundy);
 }
 
 .login__intro {
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--color-text-muted);
 }
 
 .login__form {
   display: grid;
   gap: 18px;
-  margin-top: 28px;
-  text-align: left;
+  margin-top: 32px;
 }
 
 .login__form :deep(input) {
@@ -202,10 +227,10 @@ async function signIn() {
 }
 
 .login__back {
+  align-self: center;
   font-size: 0.92rem;
   color: var(--color-text-muted);
   text-underline-offset: 4px;
-  animation: login-rise 480ms 80ms var(--ease) backwards;
 }
 
 .error-enter-active {
@@ -226,9 +251,18 @@ async function signIn() {
   }
 }
 
-@media (max-width: 479px) {
-  .login__card {
-    padding: 32px 22px;
+/* Phones and small tablets: the form takes the whole screen. */
+@media (max-width: 859px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login__photo {
+    display: none;
+  }
+
+  .login__panel {
+    padding-block: 24px;
   }
 }
 </style>

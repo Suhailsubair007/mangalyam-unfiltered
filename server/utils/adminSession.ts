@@ -65,6 +65,15 @@ export async function isAdmin(event: H3Event, accessToken: string): Promise<bool
   return !!data
 }
 
+/** The email inside an access token. Only for tokens the database has already accepted. */
+function emailOf(accessToken: string): string {
+  const payload = accessToken.split('.')[1] ?? ''
+  const text = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
+  const bytes = Uint8Array.from(text, (character) => character.charCodeAt(0))
+  const { email } = JSON.parse(new TextDecoder().decode(bytes)) as { email?: string }
+  return email ?? ''
+}
+
 /** Every admin route gets its database client from here, so none can skip the login check. */
 export async function useAdminSupabase(event: H3Event) {
   setHeader(event, 'Cache-Control', 'no-store')
@@ -74,5 +83,6 @@ export async function useAdminSupabase(event: H3Event) {
     clearAdminSession(event)
     throw createError({ statusCode: 401, statusMessage: 'Please sign in' })
   }
+  event.context.adminEmail = emailOf(accessToken)
   return useSupabase(event, accessToken)
 }

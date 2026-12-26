@@ -45,6 +45,14 @@ Admins sign in with a Supabase account that is also listed in the `admins` table
 
 To remove an admin, delete their row from `admins`. It takes effect immediately.
 
+### Website photos
+
+Admins change the photos in `/admin` under **Photos**. Uploads are kept in a private Cloudflare R2 bucket and served by the site at `/media/<area>/<size>`; areas without an upload show the original.
+
+- The bucket is connected in `wrangler.jsonc` (`PHOTOS`), so no access keys are needed. Create `mangalyam-photos` in the Cloudflare dashboard **before deploying**.
+- `npm run dev` uses a pretend bucket in `.wrangler/`, separate from the live one.
+- Areas, shapes and sizes are listed in `shared/data/photos.json`. The originals are prepared by `npm run photos`, which runs before `dev` and `build`.
+
 ### Setup
 
 Copy `.env.example` to `.env` and fill in the Supabase values. The live site needs `NUXT_SUPABASE_URL` and `NUXT_SUPABASE_PUBLISHABLE_KEY` as Cloudflare Worker variables too.
@@ -94,14 +102,14 @@ Components, composables and utils are auto-imported by Nuxt. Content from `app/d
 
 ## Placeholders to replace before launch
 
-| Item         | Status                                                    | How to replace                                                                                                                                                                                                                                               |
-| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Logo         | ✅ Official logo applied (`public/images/brand-logo.png`) | Overwrite the file to update; favicons are `public/icon-*.png` and `apple-touch-icon.png`                                                                                                                                                                    |
-| Photography  | AI-generated concept images, not real client work         | Overwrite files in `public/images/` (same names), then set `work.isPreview: false`. Blurred load-in placeholders regenerate automatically on `dev`/`build` (or run `npm run lqip`). A newly added photo file needs its path used in `sections.ts` to get one |
-| Reel videos  | None yet, so no play buttons are shown                    | Add `videoSrc: '/videos/x.mp4'` to a work item; a play button and accessible video modal appear automatically                                                                                                                                                |
-| Testimonials | Hidden section                                            | Add real, approved quotes to `testimonials` in `sections.ts`                                                                                                                                                                                                 |
-| OG image     | `public/images/og-image.jpg` (hero crop)                  | Replace file                                                                                                                                                                                                                                                 |
-| Domain       | Not configured                                            | See `NUXT_PUBLIC_SITE_URL` above                                                                                                                                                                                                                             |
+| Item         | Status                                                    | How to replace                                                                                                  |
+| ------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Logo         | ✅ Official logo applied (`public/images/brand-logo.png`) | Overwrite the file to update; favicons are `public/icon-*.png` and `apple-touch-icon.png`                       |
+| Photography  | AI-generated concept images, not real client work         | Change them in `/admin` under **Photos**. The concept notice disappears once all three work photos are replaced |
+| Reel videos  | None yet, so no play buttons are shown                    | Add `videoSrc: '/videos/x.mp4'` to a work item; a play button and accessible video modal appear automatically   |
+| Testimonials | Hidden section                                            | Add real, approved quotes to `testimonials` in `sections.ts`                                                    |
+| OG image     | `public/images/og-image.jpg` (hero crop)                  | Replace file                                                                                                    |
+| Domain       | Not configured                                            | See `NUXT_PUBLIC_SITE_URL` above                                                                                |
 
 Copy is draft starter copy from the brief. No pricing, statistics, awards or turnaround promises are included.
 

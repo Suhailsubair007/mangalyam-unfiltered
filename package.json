@@ -13,9 +13,9 @@
     "format:check": "prettier --check .",
     "db:types": "supabase gen types typescript --local --schema public > server/types/database.types.ts && prettier --write server/types/database.types.ts",
     "postinstall": "nuxt prepare",
-    "lqip": "node scripts/lqip.mjs",
-    "predev": "node scripts/lqip.mjs",
-    "prebuild": "node scripts/lqip.mjs"
+    "photos": "node scripts/photos.mjs",
+    "predev": "node scripts/photos.mjs",
+    "prebuild": "node scripts/photos.mjs"
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
@@ -32,6 +32,7 @@
     "sharp": "^0.35.6",
     "supabase": "^3.7.0",
     "typescript": "^6.0.3",
-    "vue-tsc": "^3.4.3"
+    "vue-tsc": "^3.4.3",
+    "wrangler": "^4.177.0"
   }
 }

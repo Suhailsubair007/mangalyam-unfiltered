@@ -4,5 +4,5 @@
 dist
 docs
 package-lock.json
-app/data/lqip.json
 supabase
+public/original-photos

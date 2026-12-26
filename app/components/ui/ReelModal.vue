@@ -40,7 +40,7 @@ function onBackdropClick(event: MouseEvent) {
         ref="videoRef"
         class="reel__video"
         :src="item.videoSrc"
-        :poster="item.videoPoster ?? item.image"
+        :poster="item.videoPoster ?? photoUrl(item.photo, photoWidths(item.photo).at(-1) ?? '')"
         controls
         playsinline
         preload="metadata"

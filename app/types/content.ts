@@ -1,3 +1,5 @@
+import type { PhotoSlot } from '#shared/utils/photos'
+
 export interface NavLink {
   label: string
   href: `#${string}`
@@ -6,10 +8,8 @@ export interface NavLink {
 export interface WorkItem {
   id: string
   title: string
-  image: string
+  photo: PhotoSlot
   alt: string
-  /** CSS object-position used to keep faces in frame when cropping. */
-  focus: string
   /**
    * Verified, client-approved video URL (e.g. /videos/reel-1.mp4).
    * Leave undefined until real footage and permission are supplied:

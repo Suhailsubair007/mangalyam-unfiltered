@@ -1,0 +1,38 @@
+{
+  "hero": {
+    "original": "hero-wedding.png",
+    "ratio": [3, 2],
+    "focus": [60, 38],
+    "widths": [640, 1024, 1536]
+  },
+  "work-1": {
+    "original": "reel-mother.png",
+    "ratio": [4, 5],
+    "focus": [50, 30],
+    "widths": [480, 800, 1080]
+  },
+  "work-2": {
+    "original": "reel-couple.png",
+    "ratio": [4, 5],
+    "focus": [50, 25],
+    "widths": [480, 800, 1080]
+  },
+  "work-3": {
+    "original": "reel-celebration.png",
+    "ratio": [4, 5],
+    "focus": [50, 35],
+    "widths": [480, 800, 1080]
+  },
+  "about": {
+    "original": "hero-wedding.png",
+    "ratio": [7, 8],
+    "focus": [74, 40],
+    "widths": [480, 800, 1080]
+  },
+  "booking": {
+    "original": "reel-couple.png",
+    "ratio": [4, 5],
+    "focus": [50, 25],
+    "widths": [480, 800, 1080]
+  }
+}

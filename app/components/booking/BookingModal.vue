@@ -10,7 +10,7 @@ import {
 } from 'reka-ui'
 import { bookingCopy as copy } from '~/data/booking'
 
-defineProps<{ image: string }>()
+const image = photoUrl('booking', 800)
 const isOpen = defineModel<boolean>('open', { required: true })
 
 // Created here, outside the dialog content, so closing by accident loses nothing.

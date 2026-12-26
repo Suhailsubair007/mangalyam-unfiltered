@@ -4,6 +4,12 @@ import { site } from '~/data/site'
 import type { WorkItem } from '~/types/content'
 
 const activeItem = ref<WorkItem | null>(null)
+// The notice about concept images goes once every photo here is a real one.
+const uploaded = useUploadedPhotos()
+const hasConceptPhotos = computed(
+  () => work.isPreview && work.items.some((item) => !uploaded.value[item.photo]),
+)
+
 let lastTrigger: HTMLElement | null = null
 
 function openReel(item: WorkItem, event: MouseEvent) {
@@ -35,15 +41,11 @@ function closeReel() {
       <ul class="work__grid">
         <li v-for="(item, index) in work.items" :key="item.id">
           <figure class="work__card">
-            <div class="work__media" :style="placeholderStyle(item.image, item.focus)">
-              <NuxtPicture
-                :src="item.image"
+            <div class="work__media">
+              <SitePhoto
+                :area="item.photo"
                 :alt="item.alt"
-                width="1024"
-                height="1536"
-                sizes="100vw sm:50vw lg:33vw"
-                loading="lazy"
-                :img-attrs="{ style: `object-position: ${item.focus}` }"
+                sizes="(min-width: 768px) 33vw, 100vw"
               />
               <button
                 v-if="item.videoSrc"
@@ -65,7 +67,7 @@ function closeReel() {
         </li>
       </ul>
 
-      <p v-if="work.isPreview" class="work__notice">
+      <p v-if="hasConceptPhotos" class="work__notice">
         {{ work.previewNotice }}
         <ExternalLink :href="site.instagram.url">{{ work.previewLink }}</ExternalLink>.
       </p>
@@ -112,7 +114,6 @@ function closeReel() {
   background: var(--color-ivory-deep);
 }
 
-.work__media :deep(picture),
 .work__media :deep(img) {
   width: 100%;
   height: 100%;

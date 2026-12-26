@@ -1,7 +1,9 @@
 {
-  // Cloudflare Workers config: prerendered page plus the /api/* booking server.
+  // Cloudflare Workers config: prerendered page plus the booking and photo server.
   // Build first with `npm run build`, then run `npx wrangler deploy`.
   // The build adds the Worker entry and assets folder to this config by itself.
   "name": "mangalyam-unfiltered",
   "compatibility_date": "2026-12-01",
+  // Photos uploaded from /admin. The bucket must exist before deploying.
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "mangalyam-photos" }],
 }

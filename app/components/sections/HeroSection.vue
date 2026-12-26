@@ -21,17 +21,8 @@ const [firstLine, secondLine] = hero.titleLines
       </ul>
     </div>
 
-    <div class="hero__media" :style="placeholderStyle(hero.image, hero.focus)">
-      <NuxtPicture
-        :src="hero.image"
-        :alt="hero.imageAlt"
-        width="1536"
-        height="1024"
-        sizes="100vw md:100vw lg:60vw"
-        loading="eager"
-        fetchpriority="high"
-        :preload="{ fetchPriority: 'high' }"
-      />
+    <div class="hero__media">
+      <SitePhoto area="hero" :alt="hero.imageAlt" sizes="(min-width: 900px) 60vw, 100vw" priority />
     </div>
   </section>
 </template>
@@ -130,7 +121,6 @@ const [firstLine, secondLine] = hero.titleLines
   mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.5) 9%, #000 20%);
 }
 
-.hero__media :deep(picture),
 .hero__media :deep(img) {
   position: absolute;
   inset: 0;

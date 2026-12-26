@@ -13,3 +13,6 @@ logs
 *.log
 
 .wrangler
+
+# Prepared by scripts/photos.mjs
+public/original-photos

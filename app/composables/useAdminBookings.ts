@@ -8,6 +8,8 @@ const statusCodeOf = (error: unknown) => (error as { statusCode?: number }).stat
 /** The admin login and every booking. The server checks the login on each request. */
 export function useAdminBookings() {
   const session = ref<'checking' | 'signedOut' | 'signedIn'>('checking')
+  /** Email of the signed-in admin. */
+  const email = ref('')
   const bookings = ref<AdminBooking[]>([])
   const isLoading = ref(false)
   const hasFailed = ref(false)
@@ -15,6 +17,7 @@ export function useAdminBookings() {
   /** Forgets customer details as soon as the login ends. */
   function handleSignedOut() {
     session.value = 'signedOut'
+    email.value = ''
     bookings.value = []
   }
 
@@ -33,6 +36,7 @@ export function useAdminBookings() {
     isLoading.value = true
     try {
       const response = await request(() => $fetch('/api/admin/bookings'))
+      email.value = response.admin
       bookings.value = response.bookings
       session.value = 'signedIn'
       hasFailed.value = false
@@ -72,6 +76,8 @@ export function useAdminBookings() {
 
   return {
     session,
+    email,
+    request,
     bookings,
     isLoading,
     hasFailed,

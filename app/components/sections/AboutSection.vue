@@ -5,16 +5,8 @@ import { about } from '~/data/sections'
 <template>
   <section id="about" class="about section" aria-labelledby="about-title">
     <div class="about__inner container">
-      <div class="about__media" :style="placeholderStyle(about.image, about.focus)">
-        <NuxtPicture
-          :src="about.image"
-          :alt="about.imageAlt"
-          width="1536"
-          height="1024"
-          sizes="100vw md:50vw lg:40vw"
-          loading="lazy"
-          :img-attrs="{ style: `object-position: ${about.focus}` }"
-        />
+      <div class="about__media">
+        <SitePhoto area="about" :alt="about.imageAlt" sizes="(min-width: 768px) 40vw, 100vw" />
       </div>
 
       <div class="about__copy">
@@ -46,7 +38,6 @@ import { about } from '~/data/sections'
   background: var(--color-border);
 }
 
-.about__media :deep(picture),
 .about__media :deep(img) {
   width: 100%;
   height: 100%;

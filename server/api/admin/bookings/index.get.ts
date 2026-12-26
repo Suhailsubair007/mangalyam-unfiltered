@@ -1,5 +1,11 @@
+interface AdminBookingsResponse {
+  /** Email of the signed-in admin. */
+  admin: string
+  bookings: AdminBooking[]
+}
+
 /** Every booking with its customer details, newest request first. */
-export default defineEventHandler(async (event): Promise<{ bookings: AdminBooking[] }> => {
+export default defineEventHandler(async (event): Promise<AdminBookingsResponse> => {
   const supabase = await useAdminSupabase(event)
 
   const { data, error } = await supabase
@@ -10,5 +16,5 @@ export default defineEventHandler(async (event): Promise<{ bookings: AdminBookin
     console.error('admin bookings failed:', error.code, error.message)
     throw createError({ statusCode: 502, statusMessage: 'Could not load bookings' })
   }
-  return { bookings: data as AdminBooking[] }
+  return { admin: event.context.adminEmail as string, bookings: data as AdminBooking[] }
 })

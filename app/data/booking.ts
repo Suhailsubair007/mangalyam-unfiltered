@@ -2,7 +2,6 @@
 export const bookingCopy = {
   title: 'Let’s capture your story.',
   intro: 'Tell us a little about your wedding. We’d love to hear from you.',
-  image: '/images/reel-couple.png',
   close: 'Close booking',
   steps: { dates: 'Date', details: 'Details' },
 

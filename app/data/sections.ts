@@ -1,16 +1,17 @@
 import type { ServiceItem, Testimonial, WorkItem } from '~/types/content'
 
-/** Text and images for each section of the landing page, in page order. */
+/**
+ * Text for each section of the landing page, in page order. Photos are changed from /admin;
+ * the descriptions here are for the original ones.
+ */
 
 export const hero = {
   eyebrow: 'Wedding content creation',
   /** Each entry is kept on its own line. */
   titleLines: ['The moments', 'in between.'],
   body: 'Real emotions. Instant reels. Memories ready to relive.',
-  image: '/images/hero-wedding.png',
   imageAlt:
     'A bride and groom in traditional Kerala wedding attire laughing together beside a lit brass lamp',
-  focus: '60% 38%',
   workLink: 'See our work',
   pointsLabel: 'What you get',
   points: ['Candid moments', 'Instant reels', 'Kerala weddings'],
@@ -31,23 +32,20 @@ export const work = {
     {
       id: 'little-moments',
       title: 'The little moments.',
-      image: '/images/reel-mother.png',
+      photo: 'work-1',
       alt: 'A mother kissing the forehead of her daughter, a bride wearing jasmine flowers and gold jewellery',
-      focus: '50% 30%',
     },
     {
       id: 'two-of-you',
       title: 'Just the two of you.',
-      image: '/images/reel-couple.png',
+      photo: 'work-2',
       alt: 'A bride and groom wearing jasmine garlands, laughing together during the ceremony',
-      focus: '50% 25%',
     },
     {
       id: 'joy-of-it-all',
       title: 'The joy of it all.',
-      image: '/images/reel-celebration.png',
+      photo: 'work-3',
       alt: 'Wedding guests in kasavu saris and mundus dancing and celebrating together',
-      focus: '50% 35%',
     },
   ] as WorkItem[],
 }
@@ -56,9 +54,7 @@ export const about = {
   label: 'About us',
   title: 'For the moments you didn’t know you needed.',
   body: 'We capture the little moments that make your wedding yours — the joyful chaos, the quiet glances and the emotions that unfold naturally. Thoughtfully filmed and made to be relived, shared and remembered.',
-  image: '/images/hero-wedding.png',
   imageAlt: 'A bride in a gold-bordered sari, laughing openly during her wedding ceremony',
-  focus: '74% 40%',
 } as const
 
 export const services = {
